@@ -38,7 +38,7 @@ services:
       - backup
 
   mailpit:
-    image: axllent/mailpit:v1.34.0
+    image: axllent/mailpit:v1.34.1
     container_name: ${PROJECT_SLUG}_mailpit
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: "true"
