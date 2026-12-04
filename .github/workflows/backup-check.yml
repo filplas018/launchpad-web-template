@@ -1,0 +1,42 @@
+name: Kontrola záloh
+
+on:
+  schedule:
+    # Po denní záloze ve 3:00 (Europe/Prague). Cron na GitHubu je v UTC:
+    # 2:30 UTC = 4:30 letního / 3:30 zimního času. GitHub může spuštění o pár minut zpozdit.
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Jen v projektu ze šablony (proměnná repozitáře PROJECT_SLUG) – v repu šablony se přeskočí
+    if: vars.PROJECT_SLUG != ''
+    runs-on: ubuntu-latest
+    steps:
+      # Selhání (červený běh) = GitHub pošle e-mail; anotace ::error:: řeknou proč.
+      # Upozornění nejdou přes Brevo – posílal by je tentýž systém, který může být rozbitý.
+      - name: Kontrola poslední zálohy na serveru
+        uses: appleboy/ssh-action@v1.2.5
+        env:
+          SLUG: ${{ vars.PROJECT_SLUG }}
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: deployer
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: SLUG
+          script: |
+            set -eu
+            container="${SLUG}_backup"
+            if [ "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null || true)" != "true" ]; then
+              echo "::error::Kontejner $container neběží – zálohy se neprovádějí."
+              exit 1
+            fi
+            # Poslední dump i synchronizace médií nesmí být starší než 26 h (denní záloha + rezerva)
+            if ! docker exec "$container" backup-check.sh 26; then
+              echo "::error::Denní záloha neproběhla nebo selhala. Log kontejneru $container je níže."
+              docker logs --tail 80 "$container" 2>&1
+              exit 1
+            fi

@@ -1,0 +1,28 @@
+[
+  {
+    "_syncId": "c641af20-015c-4ce1-aed3-063e00356ba8",
+    "flow": "e7605567-a136-473c-b9fe-eca203d72341",
+    "key": "revalidate",
+    "name": "POST /internal/revalidate",
+    "options": {
+      "body": "{ \"collection\": \"{{$trigger.collection}}\" }",
+      "headers": [
+        {
+          "header": "Authorization",
+          "value": "Bearer {{$env.REVALIDATION_SECRET}}"
+        },
+        {
+          "header": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "method": "POST",
+      "url": "{{$env.REVALIDATION_URL}}"
+    },
+    "position_x": 19,
+    "position_y": 1,
+    "reject": null,
+    "resolve": null,
+    "type": "request"
+  }
+]

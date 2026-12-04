@@ -1,0 +1,38 @@
+{
+  "collection": "promo_banners",
+  "field": "divider_content",
+  "meta": {
+    "collection": "promo_banners",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "divider_content",
+    "group": null,
+    "hidden": false,
+    "interface": "presentation-divider",
+    "note": null,
+    "options": {
+      "icon": "edit_note",
+      "inlineTitle": true,
+      "title": "Obsah"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 4,
+    "special": [
+      "alias",
+      "no-data"
+    ],
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Obsah"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "type": "alias"
+}

@@ -1,0 +1,59 @@
+# Testy backendu (make test-backend, GitHub Actions tests.yml) – samostatný projekt, nic nesdílí
+# s lokálním vývojem ani s proxy-net. Dočasný PostgreSQL 18 s postgres/init (role app a directus,
+# schémata app / public jako na produkci) a Redis, data jen v paměti (tmpfs).
+#
+#   docker compose -f docker-compose.test.yml up -d --wait postgres redis
+#   docker compose -f docker-compose.test.yml run --rm --build tests
+#   docker compose -f docker-compose.test.yml down --volumes
+name: launchpad-backend-tests
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: test-postgres
+      POSTGRES_DB: launchpad_test
+      APP_DB_PASSWORD: test-app
+      DIRECTUS_DB_PASSWORD: test-directus
+    volumes:
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d launchpad_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:8.12.0-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Lint, typy, unit/integrační testy s coverage gate (100 %, pyproject.toml) a test migrací
+  # (upgrade → downgrade base → upgrade → alembic check) – role app, jako na produkci; nakonec
+  # backend/openapi.json musí odpovídat kódu (zdroj API typů frontendu)
+  tests:
+    build:
+      context: ./backend
+      target: dev
+    environment:
+      TEST_DATABASE_URL: postgresql+psycopg://app:test-app@postgres:5432/launchpad_test
+      TEST_REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql+psycopg://app:test-app@postgres:5432/launchpad_test
+    command:
+      - sh
+      - -c
+      - >-
+        ruff check . && ruff format --check . && mypy . && pytest && sh scripts/test-migrations.sh
+        && python -m app.openapi_export | cmp - openapi.json
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy

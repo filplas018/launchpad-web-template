@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="60" viewBox="0 0 236 60" role="img" aria-label="Launchpad">
+  <!-- Ukázkové logo šablony – v novém webu nahraďte vlastním (Nastavení webu → Logo) -->
+  <circle cx="30" cy="30" r="26" fill="#00a6f4"/>
+  <path d="M30 14 L40 34 L33 32 L30 44 L27 32 L20 34 Z" fill="#141414"/>
+  <text x="66" y="39" fill="#ffffff" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.5">Launchpad</text>
+</svg>

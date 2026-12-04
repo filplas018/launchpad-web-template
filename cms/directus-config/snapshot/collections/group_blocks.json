@@ -1,0 +1,32 @@
+{
+  "collection": "group_blocks",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "group_blocks",
+    "color": null,
+    "display_template": null,
+    "group": null,
+    "hidden": true,
+    "icon": "widgets",
+    "item_duplication_fields": null,
+    "note": "Obsah bloků se upravuje přímo na stránce",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 9,
+    "sort_field": null,
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "plural": "Bloky",
+        "singular": "Blok",
+        "translation": "Bloky stránek"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  }
+}

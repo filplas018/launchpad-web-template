@@ -1,0 +1,227 @@
+# Základ kompozice – lokálně se k němu automaticky přidá docker-compose.override.yml (build ze
+# zdrojáků, hot reload, Mailpit), na produkci docker-compose.prod.yml (image z GHCR, restart, mem_limit).
+#
+# Síť proxy-net sdílí všechny projekty na serveru (vytváří ji hetzner-proxy). Compose v každé síti
+# registruje název služby jako DNS alias – dva weby ze šablony by v proxy-net měly stejné aliasy
+# (backend, frontend, directus) a Docker DNS by mezi nimi střídal. Adresy mezi kontejnery proto
+# VŽDY používají container_name (${PROJECT_SLUG}_<služba>), nikdy název služby.
+#
+# Služby dostávají jen proměnné, které potřebují (žádný společný env_file) – frontend nezná hesla
+# k databázi, backend klíče k R2.
+# >>> template
+#
+# Bloky „# >>> backend“ / „# >>> no-backend“ patří jen jedné variantě projektu – při založení
+# projektu je podle volby odstraní scripts/init-project.sh (README kap. 8).
+# <<< template
+name: ${PROJECT_SLUG:?Nastavte PROJECT_SLUG v .env}
+
+services:
+  frontend:
+    image: ${IMAGE_REGISTRY:-local}/${PROJECT_SLUG}-frontend:${IMAGE_TAG:-dev}
+    container_name: ${PROJECT_SLUG}_frontend
+    environment:
+      SITE_URL: https://${SITE_DOMAIN}
+      SITE_ENV: ${SITE_ENV}
+      DIRECTUS_INTERNAL_URL: http://${PROJECT_SLUG}_directus:8055
+      DIRECTUS_PUBLIC_URL: https://cms.${SITE_DOMAIN}
+      # >>> backend
+      API_INTERNAL_URL: http://${PROJECT_SLUG}_backend:8000
+      # <<< backend
+      REVALIDATION_SECRET: ${REVALIDATION_SECRET}
+      SENTRY_DSN: ${SENTRY_DSN_FRONTEND:-}
+      GTM_ID: ${GTM_ID:-}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      # >>> no-backend
+      # Kontaktní formulář přijímá a e-mailem doručuje frontend (src/app/api/forms/contact)
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      EMAIL_BACKEND: brevo
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME}
+      # Příjemce formuláře se čte z Directusu (provozovna z bloku formuláře); CONTACT_EMAIL_TO je záloha
+      CONTACT_EMAIL_TO: ${CONTACT_EMAIL_TO}
+      # <<< no-backend
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    # Caddy (FE), SSR volá Directus přes proxy-net, tudy i odchozí spojení (Brevo, Sentry).
+    # Do sítě data nepatří – Next.js nepřistupuje k databázi ani Redisu.
+    networks:
+      - proxy-net
+  # >>> backend
+
+  backend:
+    image: ${IMAGE_REGISTRY:-local}/${PROJECT_SLUG}-backend:${IMAGE_TAG:-dev}
+    container_name: ${PROJECT_SLUG}_backend
+    environment:
+      ENVIRONMENT: ${SITE_ENV}
+      DATABASE_URL: postgresql+psycopg://app:${APP_DB_PASSWORD}@${PROJECT_SLUG}_postgres:5432/${PROJECT_SLUG}
+      REDIS_URL: redis://${PROJECT_SLUG}_redis:6379/0
+      RATE_LIMIT_SECRET: ${RATE_LIMIT_SECRET}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      SENTRY_DSN: ${SENTRY_DSN_BACKEND:-}
+      EMAIL_BACKEND: brevo
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME}
+      # Příjemce formuláře se čte z Directusu (místo vybrané v bloku formuláře); CONTACT_EMAIL_TO je záloha
+      DIRECTUS_INTERNAL_URL: http://${PROJECT_SLUG}_directus:8055
+      CONTACT_EMAIL_TO: ${CONTACT_EMAIL_TO}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Caddy (/api), Directus a odchozí spojení (Brevo, Sentry) přes proxy-net; most k DB a Redisu přes data
+    networks:
+      - proxy-net
+      - data
+  # <<< backend
+
+  directus:
+    image: ${IMAGE_REGISTRY:-local}/${PROJECT_SLUG}-directus:${IMAGE_TAG:-dev}
+    container_name: ${PROJECT_SLUG}_directus
+    environment:
+      PUBLIC_URL: https://cms.${SITE_DOMAIN}
+      SECRET: ${DIRECTUS_SECRET}
+      # Jen při prvním startu (prázdná DB) – první admin a jeho statický token pro directus-sync
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_TOKEN: ${DIRECTUS_ADMIN_TOKEN}
+      # Token pro directus-sync CLI uvnitř kontejneru (cms/directus-sync.config.cjs)
+      DIRECTUS_ADMIN_TOKEN: ${DIRECTUS_ADMIN_TOKEN}
+      DB_CLIENT: pg
+      DB_HOST: ${PROJECT_SLUG}_postgres
+      DB_PORT: "5432"
+      DB_DATABASE: ${PROJECT_SLUG}
+      DB_USER: directus
+      DB_PASSWORD: ${DIRECTUS_DB_PASSWORD}
+      # Soubory v pojmenovaném volume, obrázky transformuje lokální procesor
+      STORAGE_LOCATIONS: local
+      STORAGE_LOCAL_ROOT: /directus/uploads
+      # Flow „Revalidace frontendu“ čte cíl a secret z prostředí (cms/directus-config)
+      FLOWS_ENV_ALLOW_LIST: REVALIDATION_SECRET,REVALIDATION_URL
+      REVALIDATION_SECRET: ${REVALIDATION_SECRET}
+      REVALIDATION_URL: http://${PROJECT_SLUG}_frontend:3000/internal/revalidate
+      TELEMETRY: "false"
+      WEBSOCKETS_ENABLED: "false"
+      # Admin a přihlášení jdou přes Caddy (X-Forwarded-For) – rate limiter Directusu vidí IP klienta
+      IP_TRUST_PROXY: "true"
+    volumes:
+      - uploads:/directus/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8055/server/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Caddy (cms.) a odchozí webhook na frontend přes proxy-net; DB přes data
+    networks:
+      - proxy-net
+      - data
+
+  postgres:
+    image: postgres:18.7-alpine
+    container_name: ${PROJECT_SLUG}_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${PROJECT_SLUG}
+      # Jen pro postgres/init (první start)
+      # >>> backend
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      # <<< backend
+      DIRECTUS_DB_PASSWORD: ${DIRECTUS_DB_PASSWORD}
+    volumes:
+      # PostgreSQL 18: volume na /var/lib/postgresql (data v podadresáři podle major verze)
+      - postgres_data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    # Jen loopback serveru – připojení přes SSH tunel (DBeaver / pgAdmin), z internetu nedostupné
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    # data: aplikace; default: kontejner jen v internal síti port publikovat nemůže
+    networks:
+      - data
+      - default
+  # >>> backend
+
+  redis:
+    image: redis:8.12.0-alpine
+    container_name: ${PROJECT_SLUG}_redis
+    # Jen rate limiting (klíče s TTL 60 s) – bez persistence, paměť napevno
+    command: ["redis-server", "--maxmemory", "32mb", "--maxmemory-policy", "volatile-ttl", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Bez ports, jen privátní síť
+    networks:
+      - data
+  # <<< backend
+
+  # Zálohy DB a médií do Cloudflare R2 (crond v kontejneru, backup/crontab)
+  backup:
+    image: ${IMAGE_REGISTRY:-local}/${PROJECT_SLUG}-backup:${IMAGE_TAG:-dev}
+    container_name: ${PROJECT_SLUG}_backup
+    environment:
+      PGHOST: ${PROJECT_SLUG}_postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${PROJECT_SLUG}
+      RESTORE_CHECK_DB: ${PROJECT_SLUG}_restore_check
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET: ${R2_BUCKET:-}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+    volumes:
+      - uploads:/backup/media:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # data: databáze; default: odchozí spojení do R2
+    networks:
+      - data
+      - default
+
+networks:
+  proxy-net:
+    external: true
+  # Bez přístupu ven – databáze a cache
+  data:
+    internal: true
+  default:
+
+volumes:
+  # Pevné názvy – přežijí přesun nebo přejmenování složky projektu
+  postgres_data:
+    name: ${PROJECT_SLUG}_postgres_data
+  uploads:
+    name: ${PROJECT_SLUG}_uploads

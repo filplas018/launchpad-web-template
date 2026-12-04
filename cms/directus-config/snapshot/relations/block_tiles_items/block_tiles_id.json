@@ -1,0 +1,25 @@
+{
+  "collection": "block_tiles_items",
+  "field": "block_tiles_id",
+  "meta": {
+    "junction_field": null,
+    "many_collection": "block_tiles_items",
+    "many_field": "block_tiles_id",
+    "one_allowed_collections": null,
+    "one_collection": "block_tiles",
+    "one_collection_field": null,
+    "one_deselect_action": "delete",
+    "one_field": "tiles",
+    "sort_field": "sort"
+  },
+  "related_collection": "block_tiles",
+  "schema": {
+    "column": "block_tiles_id",
+    "constraint_name": "block_tiles_items_block_tiles_id_foreign",
+    "foreign_key_column": "id",
+    "foreign_key_table": "block_tiles",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION",
+    "table": "block_tiles_items"
+  }
+}

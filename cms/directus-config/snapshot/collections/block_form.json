@@ -1,0 +1,35 @@
+{
+  "collection": "block_form",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "block_form",
+    "color": null,
+    "display_template": "{{title}}",
+    "group": "group_blocks",
+    "hidden": true,
+    "icon": "mail",
+    "item_duplication_fields": null,
+    "note": "Formulář s kontakty provozovny. Zpráva jde na e-mail provozovny (Obsah → Provozovny).",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 12,
+    "sort_field": null,
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "plural": "Formulář",
+        "singular": "Formulář",
+        "translation": "Formulář"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "block_form"
+  }
+}

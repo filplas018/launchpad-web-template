@@ -1,0 +1,20 @@
+# dependencies
+/node_modules
+
+# testy
+/coverage
+/playwright-report
+/test-results
+/e2e/.auth
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+.env*

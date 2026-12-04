@@ -1,0 +1,35 @@
+{
+  "collection": "menu_items",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "menu_items",
+    "color": null,
+    "display_template": "{{label}}",
+    "group": null,
+    "hidden": false,
+    "icon": "menu",
+    "item_duplication_fields": null,
+    "note": "Odkazy v hlavičce a v patičce webu. Pořadí změníte přetažením.",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 3,
+    "sort_field": "sort",
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "plural": "Menu",
+        "singular": "Položka menu",
+        "translation": "Menu"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "menu_items"
+  }
+}

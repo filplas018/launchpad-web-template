@@ -1,0 +1,88 @@
+name: Build image
+
+# Builduje image frontend, (backend,) directus (vlastní, s directus-sync) a backup a pushuje je do GHCR
+# jako ghcr.io/<owner>/<slug>-<služba>:sha-<commit>. Server je jen stahuje (deploy.yml) – build
+# Next.js si vezme 1–2 GB RAM a na sdíleném 4GB serveru by vedle běžících webů nestačil.
+#
+# PROJECT_SLUG: proměnná repozitáře (Settings → Secrets and variables → Actions → Variables),
+# stejná hodnota jako PROJECT_SLUG v secretu PRODUCTION_ENV.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit, ze kterého se buildí (výchozí = commit běhu)
+        type: string
+        default: ""
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: Image ${{ matrix.service }}
+    # Jen v projektu ze šablony (proměnná repozitáře PROJECT_SLUG) – v repu šablony se přeskočí
+    if: vars.PROJECT_SLUG != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - service: frontend
+            context: frontend
+            target: runner
+          # >>> backend
+          - service: backend
+            context: backend
+            target: prod
+          # <<< backend
+          - service: directus
+            context: cms
+            target: ""
+          - service: backup
+            context: backup
+            target: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Název image
+        id: image
+        env:
+          PROJECT_SLUG: ${{ vars.PROJECT_SLUG }}
+          OWNER: ${{ github.repository_owner }}
+          SERVICE: ${{ matrix.service }}
+        run: |
+          case "$PROJECT_SLUG" in
+            '' | *[!a-z0-9]*) echo "::error::Proměnná repozitáře PROJECT_SLUG chybí nebo neobsahuje jen [a-z0-9] (je '$PROJECT_SLUG')."; exit 1 ;;
+          esac
+          owner="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')"
+          echo "name=ghcr.io/$owner/$PROJECT_SLUG-$SERVICE" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Přihlášení do GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Cache vrstev v GitHub Actions (scope podle služby) – opakovaný build jen změněných vrstev
+      - name: Build a push
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
+          push: true
+          tags: ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}
+          # Propojení balíčku s repozitářem – GITHUB_TOKEN v deploy.yml ho pak smí stáhnout
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}

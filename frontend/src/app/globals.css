@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+@theme {
+  /* Systémové písmo – žádný soubor ani požadavek na cizí doménu. Vlastní font: next/font/local
+     v layout.tsx (proměnná na <html>) a sem `var(--font-…)` na začátek seznamu. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Barva webu – výchozí škála Tailwind sky, nový web ji nahradí svou (stačí změnit tady).
+     Komponenty používají: brand-500 = výplň tlačítek a akcentů (text na ní on-brand), brand-400 = hover,
+     brand-700 = odkazy a nadtitulky na světlém pozadí, brand-500 = akcent v tmavých sekcích.
+     Kontrast (WCAG AA ≥ 4.5:1): on-brand na brand-500 6.7:1, brand-700 na bílé 5.8:1, brand-500 na ink-soft 5.5:1.
+     U tmavé barvy webu nastavte on-brand na bílou a ověřte kontrast brand-500 v tmavých sekcích. */
+  --color-brand-50: oklch(97.7% 0.013 236.62);
+  --color-brand-100: oklch(95.1% 0.026 236.824);
+  --color-brand-200: oklch(90.1% 0.058 230.902);
+  --color-brand-300: oklch(82.8% 0.111 230.318);
+  --color-brand-400: oklch(74.6% 0.16 232.661);
+  --color-brand-500: oklch(68.5% 0.169 237.323);
+  --color-brand-600: oklch(58.8% 0.158 241.966);
+  --color-brand-700: oklch(50% 0.134 242.749);
+  --color-brand-800: oklch(44.3% 0.11 240.79);
+  --color-brand-900: oklch(39.1% 0.09 240.876);
+  --color-brand-950: oklch(29.3% 0.066 243.157);
+  /* Text na výplni brand-500 (tlačítka, pruh Výzva) */
+  --color-on-brand: #141414;
+
+  /* Tmavá pro text, tmavé sekce a patičku; karty na tmavém; světlé sekce, karty a pole formulářů */
+  --color-ink: #141414;
+  --color-ink-soft: #262626;
+  --color-surface: #f4f4f4;
+}
+
+body {
+  @apply bg-white font-sans text-ink antialiased;
+}
+
+/* Typografie obsahu článků z Markdownu */
+.prose-content {
+  @apply space-y-5 leading-relaxed;
+
+  & h2 {
+    @apply mt-10 text-3xl font-semibold tracking-tight;
+  }
+
+  & h3 {
+    @apply mt-8 text-xl font-semibold;
+  }
+
+  & a {
+    @apply font-medium text-brand-700 underline underline-offset-4 hover:text-ink;
+  }
+
+  & ul {
+    @apply list-disc pl-6 marker:text-brand-500;
+  }
+
+  & ol {
+    @apply list-decimal pl-6 marker:font-semibold marker:text-brand-700;
+  }
+
+  & blockquote {
+    @apply border-l-4 border-brand-500 pl-4 italic;
+  }
+
+  & pre {
+    @apply overflow-x-auto bg-ink p-4 text-sm text-white;
+  }
+
+  & code {
+    @apply font-mono text-sm;
+  }
+
+
+  & table {
+    @apply w-full border-collapse text-left;
+  }
+
+  & th,
+  & td {
+    @apply border border-ink/15 px-3 py-2;
+  }
+}
+
+/* Markdown na tmavém pozadí a na výplni v barvě webu (banner). Utility třídy [&_a]:… by pravidla výše
+   nepřebily – ta nejsou ve vrstvě (@layer) Tailwindu. */
+.prose-on-dark .prose-content {
+  & a {
+    @apply text-brand-500 hover:text-white;
+  }
+
+  & li::marker {
+    @apply text-brand-500;
+  }
+}
+
+.prose-on-brand .prose-content {
+  & a {
+    @apply text-on-brand hover:opacity-70;
+  }
+
+  & li::marker {
+    color: currentColor;
+  }
+}
+
+/* --- Pohyb: animace při scrollu a vstup úvodní fotky ------------------------------------------------
+   Prvky s `data-reveal` skrývá třída `reveal-ready` na <html> (nastaví ji skript v layoutu jen s JS
+   a bez „omezit pohyb“) a odkryje je components/ScrollEffects, když vjedou do obrazovky.
+   Hero se animuje čistě v CSS hned při načtení – nečeká na JavaScript. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0);
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready [data-reveal] {
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveal-ready [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    transform: translate3d(0, 2rem, 0);
+  }
+
+  .animate-reveal {
+    animation: reveal-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  .animate-hero-zoom {
+    animation: hero-zoom 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* --- Banner přes stránku (features/promo-banner) -------------------------------------------------------
+   Modální <dialog>: zatmavené pozadí je ::backdrop (barva ink – ::backdrop v starších prohlížečích nedědí
+   proměnné, proto natvrdo). Otevření i zavření je přechod v CSS (@starting-style, allow-discrete);
+   prohlížeč bez podpory banner jen ukáže a schová. Stránka pod bannerem se neposouvá. */
+html:has(.promo-banner[open]) {
+  overflow: hidden;
+}
+
+.promo-banner::backdrop {
+  background: rgb(20 20 20 / 0.7);
+  backdrop-filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .promo-banner,
+  .promo-banner::backdrop {
+    transition:
+      opacity 0.4s ease,
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      overlay 0.5s allow-discrete,
+      display 0.5s allow-discrete;
+  }
+
+  .promo-banner:not([open]) {
+    opacity: 0;
+    transform: translate3d(0, 2rem, 0) scale(0.96);
+  }
+
+  .promo-banner:not([open])::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    .promo-banner[open] {
+      opacity: 0;
+      transform: translate3d(0, 2rem, 0) scale(0.96);
+    }
+
+    .promo-banner[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}

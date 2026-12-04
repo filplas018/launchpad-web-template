@@ -1,0 +1,179 @@
+[
+  {
+    "_syncId": "a7805550-42f3-4fad-9451-ea37b4f0fbbc",
+    "bookmark": null,
+    "collection": "locations",
+    "color": null,
+    "filter": null,
+    "icon": "bookmark",
+    "layout": "tabular",
+    "layout_options": {
+      "tabular": {
+        "widths": {}
+      }
+    },
+    "layout_query": {
+      "tabular": {
+        "fields": [
+          "name",
+          "phone",
+          "email"
+        ],
+        "sort": [
+          "sort"
+        ]
+      }
+    },
+    "refresh_interval": null,
+    "role": null,
+    "search": null
+  },
+  {
+    "_syncId": "bd93f614-b6be-4201-8bf0-6924bb7babec",
+    "bookmark": null,
+    "collection": "pages",
+    "color": null,
+    "filter": null,
+    "icon": "bookmark",
+    "layout": "tabular",
+    "layout_options": {
+      "tabular": {
+        "widths": {}
+      }
+    },
+    "layout_query": {
+      "tabular": {
+        "fields": [
+          "title",
+          "permalink",
+          "status"
+        ],
+        "sort": [
+          "sort"
+        ]
+      }
+    },
+    "refresh_interval": null,
+    "role": null,
+    "search": null
+  },
+  {
+    "_syncId": "c0dda359-79cb-4137-a2fc-690fb06cbc95",
+    "bookmark": null,
+    "collection": "articles",
+    "color": null,
+    "filter": null,
+    "icon": "bookmark",
+    "layout": "tabular",
+    "layout_options": {
+      "tabular": {
+        "widths": {}
+      }
+    },
+    "layout_query": {
+      "tabular": {
+        "fields": [
+          "title",
+          "published_at",
+          "status"
+        ],
+        "sort": [
+          "-published_at"
+        ]
+      }
+    },
+    "refresh_interval": null,
+    "role": null,
+    "search": null
+  },
+  {
+    "_syncId": "e1219931-7580-4933-a821-b40f02fa229c",
+    "bookmark": null,
+    "collection": "menu_items",
+    "color": null,
+    "filter": null,
+    "icon": "bookmark",
+    "layout": "tabular",
+    "layout_options": {
+      "tabular": {
+        "widths": {}
+      }
+    },
+    "layout_query": {
+      "tabular": {
+        "fields": [
+          "label",
+          "menu",
+          "page",
+          "url",
+          "visible"
+        ],
+        "sort": [
+          "sort"
+        ]
+      }
+    },
+    "refresh_interval": null,
+    "role": null,
+    "search": null
+  },
+  {
+    "_syncId": "e5f87be0-8130-4e43-b2e8-0f225e6076b2",
+    "bookmark": null,
+    "collection": "promo_banners",
+    "color": null,
+    "filter": null,
+    "icon": "bookmark",
+    "layout": "tabular",
+    "layout_options": {
+      "tabular": {
+        "widths": {}
+      }
+    },
+    "layout_query": {
+      "tabular": {
+        "fields": [
+          "title",
+          "status",
+          "date_start",
+          "date_end"
+        ],
+        "sort": [
+          "sort"
+        ]
+      }
+    },
+    "refresh_interval": null,
+    "role": null,
+    "search": null
+  },
+  {
+    "_syncId": "f41621f6-3183-4cca-b372-d0f93f9f6e1c",
+    "bookmark": null,
+    "collection": "services",
+    "color": null,
+    "filter": null,
+    "icon": "bookmark",
+    "layout": "tabular",
+    "layout_options": {
+      "tabular": {
+        "widths": {}
+      }
+    },
+    "layout_query": {
+      "tabular": {
+        "fields": [
+          "title",
+          "slug",
+          "status"
+        ],
+        "sort": [
+          "sort"
+        ]
+      }
+    },
+    "refresh_interval": null,
+    "role": null,
+    "search": null
+  }
+]

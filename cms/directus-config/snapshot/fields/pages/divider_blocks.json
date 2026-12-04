@@ -1,0 +1,38 @@
+{
+  "collection": "pages",
+  "field": "divider_blocks",
+  "meta": {
+    "collection": "pages",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "divider_blocks",
+    "group": null,
+    "hidden": false,
+    "interface": "presentation-divider",
+    "note": null,
+    "options": {
+      "icon": "widgets",
+      "inlineTitle": true,
+      "title": "Obsah stránky"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 6,
+    "special": [
+      "alias",
+      "no-data"
+    ],
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Obsah stránky"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "type": "alias"
+}

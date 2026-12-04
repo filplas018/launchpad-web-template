@@ -1,0 +1,35 @@
+{
+  "collection": "block_services",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "block_services",
+    "color": null,
+    "display_template": "{{title}}",
+    "group": "group_blocks",
+    "hidden": true,
+    "icon": "design_services",
+    "item_duplication_fields": null,
+    "note": "Karty všech publikovaných služeb (Obsah → Služby)",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 4,
+    "sort_field": null,
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "plural": "Přehled služeb",
+        "singular": "Přehled služeb",
+        "translation": "Přehled služeb"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "block_services"
+  }
+}

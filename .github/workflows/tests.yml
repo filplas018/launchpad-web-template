@@ -1,0 +1,189 @@
+name: Testy
+
+# Quality gates: každé PR, ruční spuštění a deploy (deploy.yml ji volá jako needs). Červený běh =
+# merge (povinné kontroly pro main) ani nasazení neprojde.
+# E2E (nejdražší job) běží jen před nasazením a při ručním spuštění – v pull requestu se přeskočí
+# (přeskočený job povinnou kontrolu splní). E2E pro větev PR: Actions → Testy → Run workflow.
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+# Nový push do PR zruší rozběhnuté testy téhož PR; ostatní běhy (deploy, ruční) se neruší
+concurrency:
+  group: tests-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # >>> backend
+  backend:
+    name: Backend (Ruff, mypy, pytest s coverage, migrace)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Dočasný PostgreSQL 18 (s postgres/init – role a schémata jako na produkci) a Redis;
+      # v image backendu (target dev): ruff, mypy, pytest --cov-branch (gate 100 %),
+      # alembic upgrade → downgrade base → upgrade → check (docker-compose.test.yml)
+      - name: Testy backendu
+        run: make test-backend
+  # <<< backend
+
+  frontend:
+    name: Frontend (ESLint, tsc, Vitest s coverage, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Node.js (stejná verze jako frontend/Dockerfile)
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalace závislostí
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typová kontrola
+        run: npm run typecheck
+
+      # Pokrytí pod 100 % u hooků, src/lib a komponent s větvením (vitest.config.ts) = selhání
+      - name: Testy (Vitest) s pokrytím
+        run: npm test
+
+      # Build bez Directusu a backendu – data se načítají až za běhu
+      - name: Build
+        run: npm run build
+
+  types:
+    name: Vygenerované typy aktuální
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      # >>> backend
+
+      - name: uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.13.8"
+      # <<< backend
+
+      - name: Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalace závislostí frontendu
+        working-directory: frontend
+        run: npm ci
+
+      # >>> backend
+      # OpenAPI z app.openapi() → openapi-typescript.
+      # <<< backend
+      # CMS: dočasný Postgres + Directus se stavem z cms/ → directus-sdk-typegen. Změna API nebo CMS
+      # bez přegenerovaných typů = git diff ≠ 0.
+      - name: Přegenerování typů a git diff
+        run: sh scripts/check-types.sh
+
+  e2e:
+    name: E2E (Playwright za Caddy)
+    # Šetří minuty Actions: v PR přeskočeno, před nasazením (push do main) a ručně běží vždy
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalace závislostí a Chromia
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # Produkční image (frontend runner, backend prod, vlastní Directus) za Caddy s vyrenderovaným
+      # deploy/Caddyfile.snippet (docker-compose.e2e.yml, .env.e2e)
+      - name: E2E testy
+        run: sh scripts/e2e.sh
+
+      - name: HTML report Playwrightu
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 14
+  # >>> template
+
+  # Jen v repu šablony (scripts/init-project.sh při založení projektu tento job smaže): projekt
+  # bez backendu tak, jak ho vytvoří `make init BACKEND=no` – frontend a E2E bez backendu a Redisu.
+  no-backend:
+    name: Šablona – projekt bez backendu
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Založení projektu bez backendu (make init BACKEND=no)
+        run: sh scripts/init-project.sh --backend=no
+
+      - name: Frontend (ESLint, tsc, Vitest s coverage, build)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Chromium pro E2E
+        if: github.event_name != 'pull_request'
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      # Formulář přijímá route frontendu a e-mail jde do Mailpitu (odpověď 200 = Mailpit zprávu přijal)
+      - name: E2E testy
+        if: github.event_name != 'pull_request'
+        run: sh scripts/e2e.sh
+
+      - name: HTML report Playwrightu
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-no-backend
+          path: frontend/playwright-report/
+          retention-days: 14
+  # <<< template

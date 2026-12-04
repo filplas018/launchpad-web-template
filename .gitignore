@@ -1,0 +1,34 @@
+# Prostředí s hesly – všechny env soubory v libovolném adresáři (.env, .env.local, .env.production,
+# frontend/.env…). V gitu jen .env.example (vzor) a .env.e2e (testovací hodnoty pro CI, bez secretů).
+.env*
+*.env
+!.env.example
+!.env.e2e
+
+# Python
+.venv
+__pycache__
+.ruff_cache
+.mypy_cache
+.pytest_cache
+.coverage
+htmlcov
+
+# Node / Next.js
+node_modules
+.next
+coverage
+next-env.d.ts
+*.tsbuildinfo
+
+# E2E (Playwright)
+frontend/test-results
+frontend/playwright-report
+frontend/e2e/.auth
+
+# Vyrenderované soubory (Caddyfile pro E2E)
+.rendered
+
+.DS_Store
+.idea
+.vscode/*

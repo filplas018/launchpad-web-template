@@ -1,0 +1,115 @@
+name: Deploy
+
+# Push do main: testy → build image do GHCR → nasazení na Hetzner server (deploy/deploy.sh).
+# Ruční spuštění (Actions → Deploy → Run workflow) s volitelným commitem = rollback: image podle
+# sha zůstávají v GHCR (build je z cache rychlý). Migrace se automaticky nevracejí – při nutnosti
+# obnova z dumpu před nasazením (backup/README.md).
+#
+# Předpoklady: secrets SERVER_IP, SSH_PRIVATE_KEY (stejné jako ostatní projekty), PRODUCTION_ENV
+# (obsah .env), proměnná repozitáře PROJECT_SLUG. Bez ní (repo šablony) poběží jen testy – build
+# a nasazení se přeskočí.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit (sha) k nasazení – prázdné = poslední commit vybrané větve
+        type: string
+        default: ""
+
+# Dvě nasazení nikdy neběží současně – další počká, až předchozí doběhne
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    needs: tests
+    # Jen v projektu ze šablony (proměnná repozitáře PROJECT_SLUG) – v repu šablony se přeskočí
+    if: vars.PROJECT_SLUG != ''
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ inputs.ref }}
+    permissions:
+      contents: read
+      packages: write
+
+  deploy:
+    needs: build
+    if: vars.PROJECT_SLUG != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: read
+    env:
+      PROJECT_SLUG: ${{ vars.PROJECT_SLUG }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Parametry nasazení
+        id: params
+        run: |
+          case "$PROJECT_SLUG" in
+            '' | *[!a-z0-9]*) echo "::error::Proměnná repozitáře PROJECT_SLUG chybí nebo neobsahuje jen [a-z0-9]."; exit 1 ;;
+          esac
+          echo "registry=ghcr.io/$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Do čisté přípravné složky (rm: true) – do projektu soubory přenese až rsync --delete níže.
+      # Na serveru není git checkout ani zdrojáky, jen kompozice a skripty.
+      - name: Kopírování souborů na server (SCP)
+        uses: appleboy/scp-action@v1.0.0
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: deployer
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "docker-compose.yml,docker-compose.prod.yml,deploy/,postgres/"
+          target: /home/deployer/${{ env.PROJECT_SLUG }}_release
+          rm: true
+
+      - name: Nasazení (SSH)
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: deployer
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          # Záloha, stažení image, migrace, start Directusu – výchozích 10 min nemusí stačit
+          command_timeout: 30m
+          script: |
+            set -eu
+            SLUG='${{ env.PROJECT_SLUG }}'
+            mkdir -p "/home/deployer/$SLUG"
+            cd "/home/deployer/$SLUG"
+
+            # Soubory přesně podle repozitáře (smazané zmizí i tady); .env zůstává a přepíše se níže
+            rsync -a --delete --exclude=/.env "/home/deployer/${SLUG}_release/" ./
+
+            umask 077
+            cat << 'EOF' > .env
+            ${{ secrets.PRODUCTION_ENV }}
+            EOF
+            printf '\nIMAGE_REGISTRY=%s\nIMAGE_TAG=%s\n' '${{ steps.params.outputs.registry }}' '${{ steps.params.outputs.tag }}' >> .env
+            if ! grep -qx "PROJECT_SLUG=$SLUG" .env; then
+              echo "::error::PROJECT_SLUG v PRODUCTION_ENV se liší od proměnné repozitáře PROJECT_SLUG ($SLUG)."
+              exit 1
+            fi
+
+            # GITHUB_TOKEN platí jen během běhu workflow – stačí na pull v deploy.sh
+            echo '${{ secrets.GITHUB_TOKEN }}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin
+            trap 'docker logout ghcr.io > /dev/null 2>&1 || true' EXIT
+
+            # Pod zámkem sdíleným se všemi projekty na serveru (hetzner-proxy README)
+            echo "Čekám na zámek nasazení (může běžet nasazení jiného projektu)..."
+            flock /tmp/hetzner-deploy.lock sh deploy/deploy.sh

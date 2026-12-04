@@ -1,0 +1,38 @@
+{
+  "collection": "site_settings",
+  "field": "divider_share",
+  "meta": {
+    "collection": "site_settings",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "divider_share",
+    "group": null,
+    "hidden": false,
+    "interface": "presentation-divider",
+    "note": null,
+    "options": {
+      "icon": "travel_explore",
+      "inlineTitle": true,
+      "title": "Vyhledávače a sdílení"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 7,
+    "special": [
+      "alias",
+      "no-data"
+    ],
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Vyhledávače a sdílení"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "type": "alias"
+}

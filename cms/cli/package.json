@@ -1,0 +1,8 @@
+{
+  "name": "launchpad-directus-sync-cli",
+  "private": true,
+  "description": "CLI directus-sync v image Directusu (cms/Dockerfile) – stejná verze jako rozšíření",
+  "dependencies": {
+    "directus-sync": "3.5.1"
+  }
+}

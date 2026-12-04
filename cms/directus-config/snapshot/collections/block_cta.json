@@ -1,0 +1,35 @@
+{
+  "collection": "block_cta",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "block_cta",
+    "color": null,
+    "display_template": "{{title}}",
+    "group": "group_blocks",
+    "hidden": true,
+    "icon": "campaign",
+    "item_duplication_fields": null,
+    "note": "Pruh v barvě webu s nadpisem a tlačítkem",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 13,
+    "sort_field": null,
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "plural": "Výzva (barevný pruh)",
+        "singular": "Výzva (barevný pruh)",
+        "translation": "Výzva (barevný pruh)"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "block_cta"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "collection": "site_settings",
+  "field": "service_form_location",
+  "meta": {
+    "junction_field": null,
+    "many_collection": "site_settings",
+    "many_field": "service_form_location",
+    "one_allowed_collections": null,
+    "one_collection": "locations",
+    "one_collection_field": null,
+    "one_deselect_action": "nullify",
+    "one_field": null,
+    "sort_field": null
+  },
+  "related_collection": "locations",
+  "schema": {
+    "column": "service_form_location",
+    "constraint_name": "site_settings_service_form_location_foreign",
+    "foreign_key_column": "id",
+    "foreign_key_table": "locations",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION",
+    "table": "site_settings"
+  }
+}

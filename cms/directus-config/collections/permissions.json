@@ -1,0 +1,328 @@
+[
+  {
+    "_syncId": "1ecf3162-78f1-4db3-9683-73b7e41176f7",
+    "action": "read",
+    "collection": "articles",
+    "fields": [
+      "*"
+    ],
+    "permissions": {
+      "status": {
+        "_eq": "published"
+      }
+    },
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "12333954-63f3-4847-89dc-c9fb7cb4ca1d",
+    "action": "read",
+    "collection": "block_articles",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "1c296113-9066-4c6b-a664-8f093a7a3ef5",
+    "action": "read",
+    "collection": "block_contacts_items",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "11d23d57-fa3e-4a20-9452-6549f4cb40dd",
+    "action": "read",
+    "collection": "block_contacts",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "7807534c-dc1a-4c70-89ee-778ee91a4d76",
+    "action": "read",
+    "collection": "block_cta",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "ce5511fb-f2b0-4d69-ac5b-bee3e6b56b77",
+    "action": "read",
+    "collection": "block_faq",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "3ac9cf9a-4303-4907-9f00-03d5b4967c32",
+    "action": "read",
+    "collection": "block_feature_band",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "3b178dd1-8fb3-4736-b63b-370be84e51eb",
+    "action": "read",
+    "collection": "block_form",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "b42365dd-25c8-4edf-b666-c6f25720f569",
+    "action": "read",
+    "collection": "block_hero",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "58ff7295-78e4-48d0-a295-727f25bbd185",
+    "action": "read",
+    "collection": "block_image_text",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "ca6548fb-b2ad-4330-8464-af891c4009ae",
+    "action": "read",
+    "collection": "block_locations",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "194f3277-3e3d-4ce2-8276-72236afb1483",
+    "action": "read",
+    "collection": "block_services",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "43189cde-6ba0-438d-b866-ee514f772ae2",
+    "action": "read",
+    "collection": "block_stats",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "9505cab0-cb46-4f6c-9bf9-139d130207e1",
+    "action": "read",
+    "collection": "block_steps",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "302c45c3-73a2-4e0c-afa4-b251324d7c99",
+    "action": "read",
+    "collection": "block_text",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "7807f26b-2822-4336-9d7a-f16125032b91",
+    "action": "read",
+    "collection": "block_tiles_items",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "f39217a2-b415-45e7-a6d4-f574e476ff49",
+    "action": "read",
+    "collection": "block_tiles",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "e6b07464-2d57-480f-b466-2dc33b0da14b",
+    "action": "read",
+    "collection": "directus_files",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "e5439701-7e9f-49df-a757-1e92f77ab7c4",
+    "action": "read",
+    "collection": "locations",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "c8fca05f-e010-4092-af03-a665f1e95373",
+    "action": "read",
+    "collection": "menu_items",
+    "fields": [
+      "*"
+    ],
+    "permissions": {
+      "visible": {
+        "_eq": true
+      }
+    },
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "35ee0584-29d9-4950-a4fa-21cbfe351390",
+    "action": "read",
+    "collection": "pages_blocks",
+    "fields": [
+      "*"
+    ],
+    "permissions": {
+      "pages_id": {
+        "status": {
+          "_eq": "published"
+        }
+      }
+    },
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "d74fe2a9-f310-47c6-aae5-641402d0a43a",
+    "action": "read",
+    "collection": "pages",
+    "fields": [
+      "*"
+    ],
+    "permissions": {
+      "status": {
+        "_eq": "published"
+      }
+    },
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "aec0109b-5377-4c35-9537-8dfee21287b1",
+    "action": "read",
+    "collection": "promo_banners",
+    "fields": [
+      "*"
+    ],
+    "permissions": {
+      "status": {
+        "_eq": "published"
+      }
+    },
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "6e494288-8667-433f-aa69-dfe1d83409ac",
+    "action": "read",
+    "collection": "services",
+    "fields": [
+      "*"
+    ],
+    "permissions": {
+      "status": {
+        "_eq": "published"
+      }
+    },
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "e054ff3a-c7df-42de-88cf-8c17f731a995",
+    "action": "read",
+    "collection": "site_settings",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_default_public_policy",
+    "presets": null,
+    "validation": null
+  }
+]

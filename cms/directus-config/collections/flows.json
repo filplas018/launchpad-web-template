@@ -1,0 +1,47 @@
+[
+  {
+    "_syncId": "e7605567-a136-473c-b9fe-eca203d72341",
+    "accountability": null,
+    "color": "#2ECDA7",
+    "description": "Po změně obsahu zavolá /internal/revalidate na frontendu (Next.js revalidateTag podle kolekce).",
+    "icon": "cached",
+    "name": "Revalidace frontendu",
+    "operation": "c641af20-015c-4ce1-aed3-063e00356ba8",
+    "options": {
+      "collections": [
+        "articles",
+        "block_articles",
+        "block_contacts",
+        "block_contacts_items",
+        "block_cta",
+        "block_faq",
+        "block_feature_band",
+        "block_form",
+        "block_hero",
+        "block_image_text",
+        "block_locations",
+        "block_services",
+        "block_stats",
+        "block_steps",
+        "block_text",
+        "block_tiles",
+        "block_tiles_items",
+        "locations",
+        "menu_items",
+        "pages",
+        "pages_blocks",
+        "promo_banners",
+        "services",
+        "site_settings"
+      ],
+      "scope": [
+        "items.create",
+        "items.update",
+        "items.delete"
+      ],
+      "type": "action"
+    },
+    "status": "active",
+    "trigger": "event"
+  }
+]

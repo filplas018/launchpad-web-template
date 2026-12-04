@@ -1,0 +1,35 @@
+{
+  "collection": "pages",
+  "field": "blocks",
+  "meta": {
+    "collection": "pages",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "blocks",
+    "group": null,
+    "hidden": false,
+    "interface": "list-m2a",
+    "note": "Stránka se skládá z bloků shora dolů. Pořadí změníte přetažením. Když stránka nezačíná blokem „Úvodní fotka s nadpisem“, nahoře se zobrazí tmavý pruh s názvem stránky.",
+    "options": {
+      "enableSelect": false
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 7,
+    "special": [
+      "m2a"
+    ],
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Bloky"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "type": "alias"
+}

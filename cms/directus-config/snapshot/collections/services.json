@@ -1,0 +1,35 @@
+{
+  "collection": "services",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": "status",
+    "archive_value": "archived",
+    "collapse": "open",
+    "collection": "services",
+    "color": null,
+    "display_template": "{{title}}",
+    "group": "group_content",
+    "hidden": false,
+    "icon": "design_services",
+    "item_duplication_fields": null,
+    "note": "Každá služba má kartu a vlastní stránku /sluzby/<adresa>",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 1,
+    "sort_field": "sort",
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "plural": "Služby",
+        "singular": "Služba",
+        "translation": "Služby"
+      }
+    ],
+    "unarchive_value": "draft",
+    "versioning": false
+  },
+  "schema": {
+    "name": "services"
+  }
+}

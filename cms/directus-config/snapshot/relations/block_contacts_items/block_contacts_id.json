@@ -1,0 +1,25 @@
+{
+  "collection": "block_contacts_items",
+  "field": "block_contacts_id",
+  "meta": {
+    "junction_field": null,
+    "many_collection": "block_contacts_items",
+    "many_field": "block_contacts_id",
+    "one_allowed_collections": null,
+    "one_collection": "block_contacts",
+    "one_collection_field": null,
+    "one_deselect_action": "delete",
+    "one_field": "contacts",
+    "sort_field": "sort"
+  },
+  "related_collection": "block_contacts",
+  "schema": {
+    "column": "block_contacts_id",
+    "constraint_name": "block_contacts_items_block_contacts_id_foreign",
+    "foreign_key_column": "id",
+    "foreign_key_table": "block_contacts",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION",
+    "table": "block_contacts_items"
+  }
+}

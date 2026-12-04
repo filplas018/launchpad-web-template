@@ -1,0 +1,38 @@
+{
+  "collection": "locations",
+  "field": "divider_cta",
+  "meta": {
+    "collection": "locations",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "divider_cta",
+    "group": null,
+    "hidden": false,
+    "interface": "presentation-divider",
+    "note": null,
+    "options": {
+      "icon": "campaign",
+      "inlineTitle": true,
+      "title": "Výzva na kartě (stránka Kontakt)"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 183,
+    "special": [
+      "alias",
+      "no-data"
+    ],
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Výzva na kartě (stránka Kontakt)"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "type": "alias"
+}

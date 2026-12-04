@@ -1,0 +1,63 @@
+# Lokální vývoj (docker compose ho načte automaticky): build ze zdrojáků, hot reload, Mailpit.
+# Web běží za lokální hetzner-proxy (Caddyfile.local, blok z `make caddy-snippet`):
+#   https://<SITE_DOMAIN>, https://cms.<SITE_DOMAIN>, https://mail.<SITE_DOMAIN>
+services:
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    volumes:
+      - ./frontend:/app
+      # Závislosti a build cache zůstávají z image / kontejneru, ne z hostitele
+      - /app/node_modules
+      - /app/.next
+      # >>> backend
+      # Zdroj API typů (npm run types:api čte ../backend/openapi.json)
+      - ./backend:/backend:ro
+      # <<< backend
+    # >>> no-backend
+    # E-maily z kontaktního formuláře do Mailpitu (HTTP API)
+    environment:
+      EMAIL_BACKEND: mailpit
+      MAILPIT_URL: http://${PROJECT_SLUG}_mailpit:8025
+    # <<< no-backend
+  # >>> backend
+
+  backend:
+    build:
+      context: ./backend
+      target: dev
+    environment:
+      EMAIL_BACKEND: smtp
+      SMTP_HOST: ${PROJECT_SLUG}_mailpit
+      SMTP_PORT: "1025"
+    volumes:
+      - ./backend:/app
+  # <<< backend
+
+  directus:
+    build:
+      context: ./cms
+    volumes:
+      # make cms-pull zapisuje stav Directusu přímo do repozitáře
+      - ./cms/directus-config:/directus/sync/directus-config
+      # Výchozí obsah webu (make cms-seed)
+      - ./cms/seed:/directus/seed:ro
+
+  # Lokálně jen na vyžádání (bez R2 nemá kam zálohovat): docker compose --profile backup up -d backup
+  backup:
+    build:
+      context: ./backup
+    profiles:
+      - backup
+
+  # Zachytává e-maily z aplikace – UI přes lokální Caddy na https://mail.<SITE_DOMAIN>
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    container_name: ${PROJECT_SLUG}_mailpit
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    networks:
+      - proxy-net
+      - data

@@ -1,0 +1,59 @@
+# E2E testy (Playwright) proti produkčním image – scripts/e2e.sh (make e2e, GitHub Actions tests.yml):
+#   docker compose --env-file .env.e2e -f docker-compose.yml -f docker-compose.e2e.yml …
+# Image se buildí ze zdrojáků ve stejných stage jako v build.yml. Před aplikací stojí vlastní
+# Caddy s vyrenderovaným deploy/Caddyfile.snippet – testuje se stejné směrování jako v produkci
+# (/api, /internal → 404, cms.). Doména <slug>.localhost:8443: Chromium i systémový resolver
+# směrují *.localhost na loopback, port 8443 nekoliduje s lokální hetzner-proxy (80/443).
+services:
+  frontend:
+    build:
+      context: ./frontend
+      target: runner
+    # >>> no-backend
+    # E-maily do Mailpitu – formulář vrátí úspěch, jen když Mailpit zprávu přijal
+    environment:
+      EMAIL_BACKEND: mailpit
+      MAILPIT_URL: http://${PROJECT_SLUG}_mailpit:8025
+    # <<< no-backend
+  # >>> backend
+
+  backend:
+    build:
+      context: ./backend
+      target: prod
+    environment:
+      # E-maily do Mailpitu – test ověří, že kontaktní formulář opravdu odešle zprávu
+      EMAIL_BACKEND: smtp
+      SMTP_HOST: ${PROJECT_SLUG}_mailpit
+      SMTP_PORT: "1025"
+  # <<< backend
+
+  directus:
+    build:
+      context: ./cms
+
+  # Zálohy E2E netestuje (bez R2)
+  backup:
+    profiles:
+      - backup
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    container_name: ${PROJECT_SLUG}_mailpit
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    networks:
+      - proxy-net
+      - data
+
+  caddy:
+    image: caddy:2.11.9
+    container_name: ${PROJECT_SLUG}_caddy
+    volumes:
+      # scripts/e2e.sh: globální volby + deploy/Caddyfile.snippet vyplněný z .env.e2e
+      - ./.rendered/Caddyfile.e2e:/etc/caddy/Caddyfile:ro
+    ports:
+      - "127.0.0.1:8443:8443"
+    networks:
+      - proxy-net

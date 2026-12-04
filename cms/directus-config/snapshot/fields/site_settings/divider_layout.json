@@ -1,0 +1,38 @@
+{
+  "collection": "site_settings",
+  "field": "divider_layout",
+  "meta": {
+    "collection": "site_settings",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "divider_layout",
+    "group": null,
+    "hidden": false,
+    "interface": "presentation-divider",
+    "note": null,
+    "options": {
+      "icon": "web_asset",
+      "inlineTitle": true,
+      "title": "Hlavička a patička"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 10,
+    "special": [
+      "alias",
+      "no-data"
+    ],
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Hlavička a patička"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "type": "alias"
+}

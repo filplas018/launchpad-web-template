@@ -1,0 +1,8 @@
+# Plán záloh (BusyBox crond, časové pásmo z TZ=Europe/Prague).
+# Výstup jde do logu kontejneru: docker logs <slug>_backup
+
+# Formát: minuta hodina den_v_měsíci měsíc den_v_týdnu příkaz
+
+# Databáze a hned po ní média Directusu – každý den ve 3:00 pražského času (vrttech zálohuje v 5:00,
+# zálohy se na sdíleném serveru nepřekrývají). Pořadí a důvod viz backup-all.sh.
+0 3 * * * /usr/local/bin/backup-all.sh >> /proc/1/fd/1 2>&1

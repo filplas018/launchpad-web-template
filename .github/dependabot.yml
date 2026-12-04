@@ -1,0 +1,128 @@
+# Dependabot – jednou měsíčně (šetří minuty Actions) PR s aktualizacemi (pip/uv, npm, Docker, GitHub Actions); testy z tests.yml
+# je ověří jako ostatní PR. Menší aktualizace v jednom PR za ekosystém; minor/patch se po zeleném CI
+# zmergují samy (dependabot-auto-merge.yml), velké verze a appleboy/* čekají na ruční review.
+# Bezpečnostní opravy chodí hned a samostatně (Settings → Code security → Dependabot security updates).
+version: 2
+
+updates:
+  # >>> backend
+  # Backend – backend/pyproject.toml a backend/uv.lock
+  - package-ecosystem: uv
+    directory: /backend
+    # Jen uv.lock – PR, které jen zvedají minimální verzi v pyproject.toml, nemají typ aktualizace
+    # a automaticky by se nezmergovaly
+    versioning-strategy: lockfile-only
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Prague
+    groups:
+      backend:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+  # <<< backend
+
+  # Frontend – frontend/package.json a package-lock.json
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Prague
+    groups:
+      # Vitest a jeho balíčky fungují jen ve stejné verzi – vždy v jednom PR. Skupina frontend je musí
+      # vyloučit: Dependabot jinak skupinu bez patterns bere jako „specifičtější“ než wildcard
+      # @vitest/* a @vitest/coverage-v8 přesune do ní (vitest a coverage-v8 pak v různých PR → ERESOLVE)
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+      frontend:
+        update-types: [minor, patch]
+        exclude-patterns: ["vitest", "@vitest/*"]
+    ignore:
+      # Typy Node se mění spolu s verzí Node v Dockerfile a CI
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 (nativní kompilátor) – zatím ho nepodporuje openapi-typescript (peer ^5.x)
+      # ani typescript-eslint (peer <6.1.0); výjimku smazat, až oba povolí novou verzi
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # ESLint 10 – pluginy z eslint-config-next (eslint-plugin-react, -import, -jsx-a11y) deklarují
+      # nejvýš ESLint 9; npm je instaluje jen přes „overriding peer dependency“. Výjimku smazat, až
+      # je eslint-config-next přinese ve verzích s podporou ESLint 10
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 5
+
+  # Rozšíření a CLI directus-sync v image Directusu – vždy spolu (stejná verze protokolu)
+  - package-ecosystem: npm
+    directories:
+      - /cms/extensions
+      - /cms/cli
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Prague
+    groups:
+      directus-sync:
+        patterns: ["directus-sync", "directus-extension-sync"]
+
+  # Základní image v Dockerfile (python, node, uv, directus, postgres pro backup)
+  - package-ecosystem: docker
+    directories:
+      # >>> backend
+      - /backend
+      # <<< backend
+      - /frontend
+      - /cms
+      - /backup
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Prague
+    groups:
+      docker:
+        update-types: [minor, patch]
+    ignore:
+      # Node – nová hlavní verze se mění vědomě (i v CI, setup-node)
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      # >>> backend
+      # Python 3.13 → 3.14 je pro Dependabot „minor“, ale mění interpret a binární balíčky
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # <<< backend
+      # Directus 12 – až ho podporuje directus-sync (diff schématu kontroluje verzi Directusu)
+      - dependency-name: directus/directus
+        update-types: ["version-update:semver-major"]
+      # PostgreSQL major = převod dat (pg_upgrade); pg_dump v backup musí mít verzi serveru
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+
+  # Image v compose souborech (postgres, redis, caddy, mailpit)
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Prague
+    groups:
+      compose:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      # >>> backend
+      - dependency-name: redis
+        update-types: ["version-update:semver-major"]
+      # <<< backend
+
+  # Akce v GitHub Actions
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Prague
+    groups:
+      actions:
+        update-types: [minor, patch]

@@ -1,0 +1,5 @@
+
+# Jen lokálně (SITE_ENV=local): Mailpit z docker-compose.override.yml
+mail.${SITE_DOMAIN} {
+	reverse_proxy ${PROJECT_SLUG}_mailpit:8025
+}

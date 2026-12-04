@@ -1,0 +1,31 @@
+{
+  "collection": "pages_blocks",
+  "field": "item",
+  "meta": {
+    "junction_field": "pages_id",
+    "many_collection": "pages_blocks",
+    "many_field": "item",
+    "one_allowed_collections": [
+      "block_hero",
+      "block_text",
+      "block_stats",
+      "block_services",
+      "block_tiles",
+      "block_image_text",
+      "block_feature_band",
+      "block_steps",
+      "block_faq",
+      "block_locations",
+      "block_contacts",
+      "block_form",
+      "block_cta",
+      "block_articles"
+    ],
+    "one_collection": null,
+    "one_collection_field": "collection",
+    "one_deselect_action": "nullify",
+    "one_field": null,
+    "sort_field": null
+  },
+  "related_collection": null
+}

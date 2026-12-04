@@ -1,0 +1,35 @@
+{
+  "collection": "block_tiles_items",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "block_tiles_items",
+    "color": null,
+    "display_template": "{{title}}",
+    "group": "group_blocks",
+    "hidden": true,
+    "icon": "image",
+    "item_duplication_fields": null,
+    "note": null,
+    "preview_url": null,
+    "singleton": false,
+    "sort": 6,
+    "sort_field": "sort",
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "plural": "Dlaždice",
+        "singular": "Dlaždice",
+        "translation": "Dlaždice"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "block_tiles_items"
+  }
+}

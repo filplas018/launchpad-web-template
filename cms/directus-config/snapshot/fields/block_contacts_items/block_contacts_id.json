@@ -1,0 +1,46 @@
+{
+  "collection": "block_contacts_items",
+  "field": "block_contacts_id",
+  "meta": {
+    "collection": "block_contacts_items",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "block_contacts_id",
+    "group": null,
+    "hidden": true,
+    "interface": "select-dropdown-m2o",
+    "note": null,
+    "options": null,
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 3,
+    "special": [
+      "m2o"
+    ],
+    "translations": null,
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "schema": {
+    "data_type": "integer",
+    "default_value": null,
+    "foreign_key_column": "id",
+    "foreign_key_table": "block_contacts",
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "is_generated": false,
+    "is_indexed": false,
+    "is_nullable": true,
+    "is_primary_key": false,
+    "is_unique": false,
+    "max_length": null,
+    "name": "block_contacts_id",
+    "numeric_precision": 32,
+    "numeric_scale": 0,
+    "table": "block_contacts_items"
+  },
+  "type": "integer"
+}

@@ -1,0 +1,49 @@
+{
+  "collection": "services",
+  "field": "intro",
+  "meta": {
+    "collection": "services",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "intro",
+    "group": null,
+    "hidden": false,
+    "interface": "input-multiline",
+    "note": null,
+    "options": null,
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 150,
+    "special": null,
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Úvodní odstavec stránky služby"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "schema": {
+    "data_type": "text",
+    "default_value": null,
+    "foreign_key_column": null,
+    "foreign_key_table": null,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "is_generated": false,
+    "is_indexed": false,
+    "is_nullable": true,
+    "is_primary_key": false,
+    "is_unique": false,
+    "max_length": null,
+    "name": "intro",
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "table": "services"
+  },
+  "type": "text"
+}

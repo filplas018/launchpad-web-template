@@ -1,0 +1,8 @@
+{
+  "name": "launchpad-directus-extensions",
+  "private": true,
+  "description": "Rozšíření vlastního image Directusu (cms/Dockerfile)",
+  "dependencies": {
+    "directus-extension-sync": "3.0.6"
+  }
+}

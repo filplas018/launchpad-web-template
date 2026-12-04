@@ -1,0 +1,38 @@
+{
+  "collection": "promo_banners",
+  "field": "divider_display",
+  "meta": {
+    "collection": "promo_banners",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "divider_display",
+    "group": null,
+    "hidden": false,
+    "interface": "presentation-divider",
+    "note": null,
+    "options": {
+      "icon": "schedule",
+      "inlineTitle": true,
+      "title": "Kdy a jak často"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 13,
+    "special": [
+      "alias",
+      "no-data"
+    ],
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Kdy a jak často"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "type": "alias"
+}

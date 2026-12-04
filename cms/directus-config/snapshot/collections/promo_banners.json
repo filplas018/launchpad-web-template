@@ -1,0 +1,35 @@
+{
+  "collection": "promo_banners",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": "status",
+    "archive_value": "archived",
+    "collapse": "open",
+    "collection": "promo_banners",
+    "color": null,
+    "display_template": "{{title}}",
+    "group": "group_content",
+    "hidden": false,
+    "icon": "campaign",
+    "item_duplication_fields": null,
+    "note": "Banner přes stránku se zatmaveným pozadím. Na webu je vždy jen jeden: první zveřejněný v pořadí, kterému běží termín.",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 7,
+    "sort_field": "sort",
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "plural": "Bannery",
+        "singular": "Banner",
+        "translation": "Bannery"
+      }
+    ],
+    "unarchive_value": "draft",
+    "versioning": false
+  },
+  "schema": {
+    "name": "promo_banners"
+  }
+}

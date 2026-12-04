@@ -1,0 +1,29 @@
+# --- ${PROJECT_SLUG} (${SITE_DOMAIN}) – launchpad-web-template, vyrenderováno `make caddy-snippet` ---
+${SITE_DOMAIN} {
+	encode zstd gzip
+	# >>> backend
+	handle /api/* {
+		reverse_proxy ${PROJECT_SLUG}_backend:8000
+	}
+	# <<< backend
+	# Interní endpointy Next.js (revalidace) jsou dostupné jen z Docker sítě
+	handle /internal/* {
+		respond 404
+	}
+	# >>> no-backend
+	# Bez backendu i /api/* – kontaktní formulář přijímá route frontendu (/api/forms/contact)
+	# <<< no-backend
+	handle {
+		reverse_proxy ${PROJECT_SLUG}_frontend:3000
+	}
+}
+
+www.${SITE_DOMAIN} {
+	redir https://${SITE_DOMAIN}{uri} permanent
+}
+
+cms.${SITE_DOMAIN} {
+	encode zstd gzip
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy ${PROJECT_SLUG}_directus:8055
+}

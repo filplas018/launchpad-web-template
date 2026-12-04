@@ -1,0 +1,132 @@
+{
+  "collection": "services",
+  "field": "icon",
+  "meta": {
+    "collection": "services",
+    "conditions": null,
+    "display": "labels",
+    "display_options": null,
+    "field": "icon",
+    "group": null,
+    "hidden": false,
+    "interface": "select-dropdown",
+    "note": null,
+    "options": {
+      "choices": [
+        {
+          "text": "Žárovka (nápad)",
+          "value": "lightbulb"
+        },
+        {
+          "text": "Kufřík",
+          "value": "briefcase"
+        },
+        {
+          "text": "Konzultace (bubliny)",
+          "value": "messages-square"
+        },
+        {
+          "text": "Návrh (pero)",
+          "value": "pen-tool"
+        },
+        {
+          "text": "Kód",
+          "value": "code"
+        },
+        {
+          "text": "Nářadí",
+          "value": "wrench"
+        },
+        {
+          "text": "Nastavení",
+          "value": "settings"
+        },
+        {
+          "text": "Podpora (sluchátka)",
+          "value": "headset"
+        },
+        {
+          "text": "Růst (graf)",
+          "value": "trending-up"
+        },
+        {
+          "text": "Lidé",
+          "value": "users"
+        },
+        {
+          "text": "Štít (bezpečnost)",
+          "value": "shield-check"
+        },
+        {
+          "text": "Raketa",
+          "value": "rocket"
+        },
+        {
+          "text": "Megafon",
+          "value": "megaphone"
+        },
+        {
+          "text": "Kalendář",
+          "value": "calendar-check"
+        },
+        {
+          "text": "Dům",
+          "value": "house"
+        },
+        {
+          "text": "Budova",
+          "value": "building-2"
+        },
+        {
+          "text": "Doprava",
+          "value": "truck"
+        },
+        {
+          "text": "Spolupráce",
+          "value": "handshake"
+        },
+        {
+          "text": "Vzdělávání",
+          "value": "graduation-cap"
+        },
+        {
+          "text": "Hvězdičky",
+          "value": "sparkles"
+        }
+      ]
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 147,
+    "special": null,
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Ikona"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "half"
+  },
+  "schema": {
+    "data_type": "character varying",
+    "default_value": "sparkles",
+    "foreign_key_column": null,
+    "foreign_key_table": null,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "is_generated": false,
+    "is_indexed": false,
+    "is_nullable": true,
+    "is_primary_key": false,
+    "is_unique": false,
+    "max_length": 255,
+    "name": "icon",
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "table": "services"
+  },
+  "type": "string"
+}

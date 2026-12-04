@@ -1,0 +1,39 @@
+{
+  "collection": "block_tiles",
+  "field": "tiles",
+  "meta": {
+    "collection": "block_tiles",
+    "conditions": null,
+    "display": "related-values",
+    "display_options": {
+      "template": "{{title}}"
+    },
+    "field": "tiles",
+    "group": null,
+    "hidden": false,
+    "interface": "list-o2m",
+    "note": null,
+    "options": {
+      "enableLink": false,
+      "enableSelect": false,
+      "template": "{{title}}"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 7,
+    "special": [
+      "o2m"
+    ],
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Dlaždice"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "type": "alias"
+}

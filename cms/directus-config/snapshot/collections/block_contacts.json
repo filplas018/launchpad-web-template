@@ -1,0 +1,35 @@
+{
+  "collection": "block_contacts",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "block_contacts",
+    "color": null,
+    "display_template": "{{title}}",
+    "group": "group_blocks",
+    "hidden": true,
+    "icon": "contacts",
+    "item_duplication_fields": null,
+    "note": "Malé kartičky lidí (fotka nebo silueta, telefon, e-mail) – osoby se zadávají přímo v bloku",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 15,
+    "sort_field": null,
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "plural": "Kontaktní osoby",
+        "singular": "Kontaktní osoby",
+        "translation": "Kontaktní osoby"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "block_contacts"
+  }
+}

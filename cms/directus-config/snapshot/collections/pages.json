@@ -1,0 +1,35 @@
+{
+  "collection": "pages",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": "status",
+    "archive_value": "archived",
+    "collapse": "open",
+    "collection": "pages",
+    "color": null,
+    "display_template": "{{title}} ({{permalink}})",
+    "group": null,
+    "hidden": false,
+    "icon": "web",
+    "item_duplication_fields": null,
+    "note": "Stránky webu poskládané z bloků. Novou stránku přidáte do menu v kolekci Menu.",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 2,
+    "sort_field": "sort",
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "plural": "Stránky",
+        "singular": "Stránka",
+        "translation": "Stránky"
+      }
+    ],
+    "unarchive_value": "draft",
+    "versioning": false
+  },
+  "schema": {
+    "name": "pages"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "collection": "block_contacts",
+  "field": "background",
+  "meta": {
+    "collection": "block_contacts",
+    "conditions": null,
+    "display": "labels",
+    "display_options": null,
+    "field": "background",
+    "group": null,
+    "hidden": false,
+    "interface": "select-dropdown",
+    "note": null,
+    "options": {
+      "choices": [
+        {
+          "text": "Bílé",
+          "value": "white"
+        },
+        {
+          "text": "Světle šedé",
+          "value": "surface"
+        },
+        {
+          "text": "Tmavé",
+          "value": "dark"
+        }
+      ]
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 5,
+    "special": null,
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Pozadí"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "half"
+  },
+  "schema": {
+    "data_type": "character varying",
+    "default_value": "surface",
+    "foreign_key_column": null,
+    "foreign_key_table": null,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "is_generated": false,
+    "is_indexed": false,
+    "is_nullable": true,
+    "is_primary_key": false,
+    "is_unique": false,
+    "max_length": 255,
+    "name": "background",
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "table": "block_contacts"
+  },
+  "type": "string"
+}

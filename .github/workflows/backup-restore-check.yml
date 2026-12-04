@@ -1,0 +1,50 @@
+name: Zkušební obnova zálohy
+
+on:
+  schedule:
+    # Každou neděli mimo denní zálohu (3:00 Europe/Prague) a denní kontrolu (2:30 UTC).
+    # Cron na GitHubu je v UTC: 3:45 UTC = 5:45 letního / 4:45 zimního času.
+    - cron: "45 3 * * 0"
+  workflow_dispatch:
+
+# Dvě zkušební obnovy nikdy neběží současně (sdílejí dočasnou databázi <slug>_restore_check)
+concurrency:
+  group: backup-restore-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  restore-check:
+    # Jen v projektu ze šablony (proměnná repozitáře PROJECT_SLUG) – v repu šablony se přeskočí
+    if: vars.PROJECT_SLUG != ''
+    runs-on: ubuntu-latest
+    steps:
+      # Postup a kontroly: deploy/backup-restore-check.sh, backup/backup-restore-check.sh
+      - name: Čerstvá záloha a její zkušební obnova na serveru
+        uses: appleboy/ssh-action@v1.2.5
+        env:
+          SLUG: ${{ vars.PROJECT_SLUG }}
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: deployer
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: SLUG
+          # Záloha, stažení dumpu, obnova a výpis médií z R2 – výchozích 10 min nemusí stačit
+          command_timeout: 30m
+          script: |
+            set -eu
+            cd "/home/deployer/$SLUG"
+            if [ "$(docker inspect -f '{{.State.Running}}' "${SLUG}_postgres" 2>/dev/null || true)" != "true" ]; then
+              echo "::error::Kontejner ${SLUG}_postgres neběží – zkušební obnovu nelze provést."
+              exit 1
+            fi
+            # Pod zámkem nasazení sdíleným se všemi projekty – nasazení během obnovy by restartovalo
+            # databázi a paměť serveru nestačí na obojí
+            echo "Čekám na zámek nasazení (může běžet nasazení)..."
+            if ! flock /tmp/hetzner-deploy.lock sh deploy/backup-restore-check.sh; then
+              echo "::error::Zkušební obnova zálohy selhala (důvod výše). Log databáze je níže."
+              docker logs --tail 80 "${SLUG}_postgres" 2>&1
+              exit 1
+            fi

@@ -1,0 +1,35 @@
+{
+  "collection": "locations",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "locations",
+    "color": null,
+    "display_template": "{{name}}",
+    "group": "group_content",
+    "hidden": false,
+    "icon": "pin_drop",
+    "item_duplication_fields": null,
+    "note": "Sídlo, pobočky, kanceláře – adresa, kontakty, otevírací doba. Na e-mail provozovny chodí zprávy z formulářů, které ji mají vybranou.",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 5,
+    "sort_field": "sort",
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "plural": "Provozovny",
+        "singular": "Provozovna",
+        "translation": "Provozovny"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "locations"
+  }
+}

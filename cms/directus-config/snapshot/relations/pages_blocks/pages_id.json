@@ -1,0 +1,25 @@
+{
+  "collection": "pages_blocks",
+  "field": "pages_id",
+  "meta": {
+    "junction_field": "item",
+    "many_collection": "pages_blocks",
+    "many_field": "pages_id",
+    "one_allowed_collections": null,
+    "one_collection": "pages",
+    "one_collection_field": null,
+    "one_deselect_action": "delete",
+    "one_field": "blocks",
+    "sort_field": "sort"
+  },
+  "related_collection": "pages",
+  "schema": {
+    "column": "pages_id",
+    "constraint_name": "pages_blocks_pages_id_foreign",
+    "foreign_key_column": "id",
+    "foreign_key_table": "pages",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION",
+    "table": "pages_blocks"
+  }
+}

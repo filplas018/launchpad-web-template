@@ -1,0 +1,38 @@
+name: Automatický merge Dependabotu
+
+# Menší aktualizace (minor/patch) od Dependabota zmerguje GitHub sám, jakmile projdou povinné
+# kontroly z tests.yml (backend, frontend, types; E2E se v PR přeskakuje). Velké verze a akce pro nasazení na server
+# (appleboy/*) čekají na ruční review – CI v pull requestu nasazení neotestuje.
+#
+# Předpoklady v nastavení repozitáře (bez nich by se PR zmergoval ještě před doběhnutím testů),
+# nastaví je `make github-settings`:
+# - Settings → General → Pull Requests → „Allow auto-merge“,
+# - ruleset pro větev main s povinnými kontrolami (Require status checks to pass) – joby z tests.yml.
+#
+# Merge přes GITHUB_TOKEN nespustí další workflow, takže se po něm nenasazuje – aktualizace
+# se nasadí s nejbližším ručním merge do main (nebo ručním spuštěním nasazení v Actions).
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Automatický merge menších aktualizací
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Údaje o aktualizaci
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+
+      - name: Zapnout automatický merge
+        if: >-
+          (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+           steps.metadata.outputs.update-type == 'version-update:semver-minor') &&
+          !contains(steps.metadata.outputs.dependency-names, 'appleboy/')
+        run: gh pr merge --auto --merge "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

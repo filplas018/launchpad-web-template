@@ -1,0 +1,55 @@
+{
+  "collection": "site_settings",
+  "field": "privacy_page",
+  "meta": {
+    "collection": "site_settings",
+    "conditions": null,
+    "display": "related-values",
+    "display_options": {
+      "template": "{{title}}"
+    },
+    "field": "privacy_page",
+    "group": null,
+    "hidden": false,
+    "interface": "select-dropdown-m2o",
+    "note": "Odkaz pod formuláři a v cookie liště",
+    "options": {
+      "template": "{{title}}"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 15,
+    "special": [
+      "m2o"
+    ],
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Stránka o ochraně osobních údajů"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "schema": {
+    "data_type": "integer",
+    "default_value": null,
+    "foreign_key_column": "id",
+    "foreign_key_table": "pages",
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "is_generated": false,
+    "is_indexed": false,
+    "is_nullable": true,
+    "is_primary_key": false,
+    "is_unique": false,
+    "max_length": null,
+    "name": "privacy_page",
+    "numeric_precision": 32,
+    "numeric_scale": 0,
+    "table": "site_settings"
+  },
+  "type": "integer"
+}

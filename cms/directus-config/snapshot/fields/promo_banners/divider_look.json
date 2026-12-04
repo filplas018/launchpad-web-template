@@ -1,0 +1,38 @@
+{
+  "collection": "promo_banners",
+  "field": "divider_look",
+  "meta": {
+    "collection": "promo_banners",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "divider_look",
+    "group": null,
+    "hidden": false,
+    "interface": "presentation-divider",
+    "note": null,
+    "options": {
+      "icon": "palette",
+      "inlineTitle": true,
+      "title": "Vzhled"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 10,
+    "special": [
+      "alias",
+      "no-data"
+    ],
+    "translations": [
+      {
+        "language": "cs-CZ",
+        "translation": "Vzhled"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "type": "alias"
+}
