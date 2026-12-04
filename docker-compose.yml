@@ -24,7 +24,7 @@ services:
       SITE_ENV: ${SITE_ENV}
       DIRECTUS_INTERNAL_URL: http://${PROJECT_SLUG}_directus:8055
       DIRECTUS_PUBLIC_URL: https://cms.${SITE_DOMAIN}
-      # Token jen pro čtení obsahu (cms/access/web-reader.mjs) – veřejná role vidí jen obrázky
+      # Token jen pro čtení obsahu (cms/access/web-reader.mjs) – veřejná role vidí jen obrázky a videa
       DIRECTUS_READ_TOKEN: ${DIRECTUS_READ_TOKEN:?Nastavte DIRECTUS_READ_TOKEN v .env}
       # >>> backend
       API_INTERNAL_URL: http://${PROJECT_SLUG}_backend:8000

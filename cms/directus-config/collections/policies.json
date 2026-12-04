@@ -37,7 +37,7 @@
     "_syncId": "_sync_web_reader_policy",
     "admin_access": false,
     "app_access": false,
-    "description": "Čtení obsahu webu tokenem z Docker sítě (frontend, backend). Veřejná role vidí jen obrázky.",
+    "description": "Čtení obsahu webu tokenem z Docker sítě (frontend, backend). Veřejná role vidí jen obrázky a videa.",
     "enforce_tfa": false,
     "icon": "visibility",
     "ip_access": [

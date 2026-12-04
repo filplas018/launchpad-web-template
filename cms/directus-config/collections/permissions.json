@@ -215,9 +215,18 @@
       "*"
     ],
     "permissions": {
-      "type": {
-        "_starts_with": "image/"
-      }
+      "_or": [
+        {
+          "type": {
+            "_starts_with": "image/"
+          }
+        },
+        {
+          "type": {
+            "_starts_with": "video/"
+          }
+        }
+      ]
     },
     "policy": "_sync_default_public_policy",
     "presets": null,

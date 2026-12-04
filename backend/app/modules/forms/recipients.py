@@ -31,7 +31,8 @@ class RecipientResolver:
     ) -> None:
         self.client = client
         self.locations_url = f"{directus_url.rstrip('/')}/items/locations"
-        # Token uživatele „Web – čtení“ (cms/access/web-reader.mjs); veřejná role vidí jen obrázky
+        # Token uživatele „Web – čtení“ (cms/access/web-reader.mjs); veřejná role vidí jen
+        # obrázky a videa
         self.headers = {"Authorization": f"Bearer {read_token}"}
         self.fallback = fallback
 

@@ -1,5 +1,5 @@
 // Uživatel „Web – čtení“, jehož statickým tokenem (DIRECTUS_READ_TOKEN) čte obsah server webu:
-// frontend (SSR) a backend (příjemce formuláře). Veřejná role vidí jen obrázky, takže koncepty,
+// frontend (SSR) a backend (příjemce formuláře). Veřejná role vidí jen obrázky a videa, takže koncepty,
 // bloky ani ostatní soubory přes API bez tokenu přečíst nejde. Běží uvnitř kontejneru Directusu:
 //
 //   make cms-push  →  … directus-sync push && node /directus/access/web-reader.mjs

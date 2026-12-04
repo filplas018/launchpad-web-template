@@ -309,8 +309,8 @@ Tuto síť sdílejí všechny projekty na serveru.
   - Lokálně a v E2E se používají testovací klíče Cloudflare, které vždy projdou (`.env.example`,
     `.env.e2e`).
 - **Directus:**
-  - Veřejná role (bez tokenu) vidí jen soubory typu `image/*`. Obsah, koncepty, nastavení ani jiné
-    soubory (PDF, dokumenty) přes API bez tokenu přečíst nejde.
+  - Veřejná role (bez tokenu) vidí jen soubory typu `image/*` a `video/*` (média na webu). Obsah,
+    koncepty, nastavení ani jiné soubory (PDF, dokumenty) přes API bez tokenu přečíst nejde.
   - Frontend a backend čtou obsah tokenem `DIRECTUS_READ_TOKEN` uživatele „Web – čtení“. Uživatele
     zakládá a token mu nastavuje `cms/access/web-reader.mjs` po každém `directus-sync push`
     (`make cms-push`, `deploy.sh`, E2E). Nemá e-mail ani heslo, takže se jím nejde přihlásit ani ho

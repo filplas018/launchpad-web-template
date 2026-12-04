@@ -15,7 +15,7 @@ const envSchema = z.object({
   SITE_ENV: z.enum(siteEnvironments),
   DIRECTUS_INTERNAL_URL: baseUrl,
   DIRECTUS_PUBLIC_URL: baseUrl,
-  // Token uživatele „Web – čtení“ (cms/access/web-reader.mjs) – veřejná role Directusu vidí jen obrázky
+  // Token uživatele „Web – čtení“ (cms/access/web-reader.mjs) – veřejná role Directusu vidí jen obrázky a videa
   DIRECTUS_READ_TOKEN: z.string().min(32, "DIRECTUS_READ_TOKEN musí mít alespoň 32 znaků"),
   REVALIDATION_SECRET: z.string().min(16, "REVALIDATION_SECRET musí mít alespoň 16 znaků"),
   SENTRY_DSN: optional(z.url()),
