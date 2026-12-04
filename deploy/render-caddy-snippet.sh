@@ -1,6 +1,6 @@
 #!/bin/sh
-# Vypíše Caddy blok projektu pro hetzner-proxy vyplněný z .env (PROJECT_SLUG, SITE_DOMAIN).
-# Volá ho `make caddy-snippet` (vkládá se ručně PR do hetzner-proxy/Caddyfile a Caddyfile.local)
+# Vypíše Caddy blok projektu pro forpsi-proxy vyplněný z .env (PROJECT_SLUG, SITE_DOMAIN).
+# Volá ho `make caddy-snippet` (vkládá se ručně PR do forpsi-proxy/Caddyfile a Caddyfile.local)
 # a E2E (docker-compose.e2e.yml – vlastní Caddy se stejným směrováním jako produkce).
 #
 #   sh deploy/render-caddy-snippet.sh [soubor .env]   (výchozí .env)

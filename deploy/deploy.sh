@@ -3,7 +3,7 @@
 # z kořene projektu (/home/deployer/<slug>) poté, co zapíše .env ze secretu PRODUCTION_ENV
 # (+ IMAGE_REGISTRY a IMAGE_TAG), a to pod zámkem sdíleným se všemi projekty na serveru:
 #
-#   flock /tmp/hetzner-deploy.lock sh deploy/deploy.sh
+#   flock /tmp/forpsi-deploy.lock sh deploy/deploy.sh
 #
 # Image se jen stahují z GHCR (build.yml), na serveru se nic nebuildí.
 # Každá chyba ukončí skript nenulovým kódem -> běh workflow skončí červeně a GitHub pošle e-mail.

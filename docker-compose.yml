@@ -1,7 +1,7 @@
 # Základ kompozice – lokálně se k němu automaticky přidá docker-compose.override.yml (build ze
 # zdrojáků, hot reload, Mailpit), na produkci docker-compose.prod.yml (image z GHCR, restart, mem_limit).
 #
-# Síť proxy-net sdílí všechny projekty na serveru (vytváří ji hetzner-proxy). Compose v každé síti
+# Síť proxy-net sdílí všechny projekty na serveru (vytváří ji forpsi-proxy). Compose v každé síti
 # registruje název služby jako DNS alias – dva weby ze šablony by v proxy-net měly stejné aliasy
 # (backend, frontend, directus) a Docker DNS by mezi nimi střídal. Adresy mezi kontejnery proto
 # VŽDY používají container_name (${PROJECT_SLUG}_<služba>), nikdy název služby.

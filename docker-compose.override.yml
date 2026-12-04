@@ -1,5 +1,5 @@
 # Lokální vývoj (docker compose ho načte automaticky): build ze zdrojáků, hot reload, Mailpit.
-# Web běží za lokální hetzner-proxy (Caddyfile.local, blok z `make caddy-snippet`):
+# Web běží za lokální forpsi-proxy (Caddyfile.local, blok z `make caddy-snippet`):
 #   https://<SITE_DOMAIN>, https://cms.<SITE_DOMAIN>, https://mail.<SITE_DOMAIN>
 services:
   frontend:

@@ -2,7 +2,7 @@
 # Zkušební obnova zálohy na produkčním serveru – jednou týdně ji spouští GitHub Actions
 # (.github/workflows/backup-restore-check.yml) přes SSH pod zámkem nasazení. Ručně z kořene projektu:
 #
-#   flock /tmp/hetzner-deploy.lock sh deploy/backup-restore-check.sh
+#   flock /tmp/forpsi-deploy.lock sh deploy/backup-restore-check.sh
 #
 # Postup:
 # >>> backend

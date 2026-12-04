@@ -1,7 +1,8 @@
 # Dependabot – jednou měsíčně (šetří minuty Actions) PR s aktualizacemi (pip/uv, npm, Docker, GitHub Actions); testy z tests.yml
 # je ověří jako ostatní PR. Menší aktualizace v jednom PR za ekosystém; minor/patch se po zeleném CI
 # zmergují samy (dependabot-auto-merge.yml), velké verze a appleboy/* čekají na ruční review.
-# Bezpečnostní opravy chodí hned a samostatně (Settings → Code security → Dependabot security updates).
+# Bezpečnostní opravy chodí hned a samostatně, když jsou v nastavení repozitáře zapnuté
+# (Settings → Advanced Security → Dependabot alerts a security updates; ze šablony se nepřenáší).
 version: 2
 
 updates:

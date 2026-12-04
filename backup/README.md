@@ -1,6 +1,7 @@
 # Zálohy do Cloudflare R2
 
-Kontejner `<slug>_backup` (crond, `TZ=Europe/Prague`) každý den ve 3:00 spustí `backup-all.sh`:
+Kontejner `<slug>_backup` (crond, `TZ=Europe/Prague`) každý den ve 4:00 spustí `backup-all.sh`
+(hodina je v `crontab`, weby na sdíleném serveru zálohují v různé hodiny):
 
 1. **databáze** – `backup-db.sh`: `pg_dump --format=custom` celé databáze (schémata `public` i `app`),
    ověření `pg_restore --list`, nahrání do `db/<razítko>.dump`
@@ -38,9 +39,9 @@ Selhání = červený běh workflow a e-mail od GitHubu (ne přes Brevo – pos�
 
 - **Nasazení** (`deploy/deploy.sh`): před migracemi záloha v jednorázovém kontejneru (selže-li,
   nasazení se přeruší), po nasazení `backup-check.sh` ověří zápis do R2.
-- **Denně** (`backup-check.yml`, 2:30 UTC): `backup-check.sh 26` – poslední dump i synchronizace
+- **Denně** (`backup-check.yml`, 3:30 UTC): `backup-check.sh 26` – poslední dump i synchronizace
   médií nesmí být starší než 26 h.
-- **Týdně** (`backup-restore-check.yml`, neděle 3:45 UTC) pod zámkem `/tmp/hetzner-deploy.lock`:
+- **Týdně** (`backup-restore-check.yml`, neděle 3:45 UTC) pod zámkem `/tmp/forpsi-deploy.lock`:
   `deploy/backup-restore-check.sh` zjistí head migraci z image backendu, udělá čerstvou zálohu,
   obnoví ji do dočasné databáze `<slug>_restore_check` v běžícím Postgresu a zkontroluje:
   `app.alembic_version` = head migrace, tabulky Directusu (`directus_migrations`, `directus_users`,
@@ -55,7 +56,7 @@ shell v jednorázovém kontejneru se zapisovatelným volume médií:
 
 ```sh
 COMPOSE="docker compose -f docker-compose.yml -f docker-compose.prod.yml"
-$COMPOSE stop frontend backend directus backup
+$COMPOSE stop frontend backend directus backup   # projekt bez backendu: bez „backend“
 $COMPOSE run --rm --no-deps -v <slug>_uploads:/restore/media --entrypoint sh backup
 
 # uvnitř kontejneru:

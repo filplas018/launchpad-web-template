@@ -1,8 +1,9 @@
 name: Build image
 
 # Builduje image frontend, (backend,) directus (vlastní, s directus-sync) a backup a pushuje je do GHCR
-# jako ghcr.io/<owner>/<slug>-<služba>:sha-<commit>. Server je jen stahuje (deploy.yml) – build
-# Next.js si vezme 1–2 GB RAM a na sdíleném 4GB serveru by vedle běžících webů nestačil.
+# jako ghcr.io/<owner>/<slug>-<služba>:sha-<commit>. Build (Next.js si vezme 1–2 GB RAM) běží tady
+# v Actions, server image jen stahuje (deploy.yml) a nikdy nebuildí – nasazení je rychlé a paměť
+# serveru zůstává běžícím webům.
 #
 # PROJECT_SLUG: proměnná repozitáře (Settings → Secrets and variables → Actions → Variables),
 # stejná hodnota jako PROJECT_SLUG v secretu PRODUCTION_ENV.

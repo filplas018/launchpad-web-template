@@ -404,7 +404,7 @@ export const collections = {
               "Podle našich pokynů s nimi při provozu webu pracují tito zpracovatelé:",
             "",
             "- správce webu – provoz, údržba a zálohy webu,",
-            "- Hetzner Online GmbH – server v Německu, na kterém web běží,",
+            "- INTERNET CZ, a.s. (Forpsi) – server v České republice, na kterém web běží,",
             "- Brevo (Francie) – doručení upozornění na novou zprávu e-mailem,",
             "- Cloudflare, Inc. – úložiště záloh webu a ochrana formulářů proti spamu (viz níže),",
             "- poskytovatel našich e-mailových schránek, do kterých zprávy přicházejí.",

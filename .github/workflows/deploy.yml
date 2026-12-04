@@ -1,6 +1,6 @@
 name: Deploy
 
-# Push do main: testy → build image do GHCR → nasazení na Hetzner server (deploy/deploy.sh).
+# Push do main: testy → build image do GHCR → nasazení na Forpsi server (deploy/deploy.sh).
 # Ruční spuštění (Actions → Deploy → Run workflow) s volitelným commitem = rollback: image podle
 # sha zůstávají v GHCR (build je z cache rychlý). Migrace se automaticky nevracejí – při nutnosti
 # obnova z dumpu před nasazením (backup/README.md).
@@ -106,10 +106,14 @@ jobs:
               exit 1
             fi
 
-            # GITHUB_TOKEN platí jen během běhu workflow – stačí na pull v deploy.sh
+            # GITHUB_TOKEN platí jen během běhu workflow – stačí na pull v deploy.sh. Přihlášení do vlastní
+            # DOCKER_CONFIG tohoto běhu: sdílený ~/.docker/config.json by souběžné nasazení jiného projektu
+            # přepsalo nebo jeho logout při skončení smazal (pull by pak selhal na unauthorized).
+            DOCKER_CONFIG="$(mktemp -d)"
+            export DOCKER_CONFIG
+            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
             echo '${{ secrets.GITHUB_TOKEN }}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin
-            trap 'docker logout ghcr.io > /dev/null 2>&1 || true' EXIT
 
-            # Pod zámkem sdíleným se všemi projekty na serveru (hetzner-proxy README)
+            # Pod zámkem sdíleným se všemi projekty na serveru (forpsi-proxy README)
             echo "Čekám na zámek nasazení (může běžet nasazení jiného projektu)..."
-            flock /tmp/hetzner-deploy.lock sh deploy/deploy.sh
+            flock /tmp/forpsi-deploy.lock sh deploy/deploy.sh

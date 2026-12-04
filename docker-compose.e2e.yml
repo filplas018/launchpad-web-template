@@ -3,7 +3,7 @@
 # Image se buildí ze zdrojáků ve stejných stage jako v build.yml. Před aplikací stojí vlastní
 # Caddy s vyrenderovaným deploy/Caddyfile.snippet – testuje se stejné směrování jako v produkci
 # (/api, /internal → 404, cms.). Doména <slug>.localhost:8443: Chromium i systémový resolver
-# směrují *.localhost na loopback, port 8443 nekoliduje s lokální hetzner-proxy (80/443).
+# směrují *.localhost na loopback, port 8443 nekoliduje s lokální forpsi-proxy (80/443).
 services:
   frontend:
     build:

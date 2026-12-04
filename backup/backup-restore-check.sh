@@ -19,7 +19,7 @@
 # Ruční spuštění (bez kontroly verze migrací) – z kořene projektu na serveru:
 #   docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm --no-deps -T \
 #     --entrypoint backup-restore-check.sh backup
-# Celá kontrola včetně čerstvé zálohy: flock /tmp/hetzner-deploy.lock sh deploy/backup-restore-check.sh
+# Celá kontrola včetně čerstvé zálohy: flock /tmp/forpsi-deploy.lock sh deploy/backup-restore-check.sh
 set -eu
 
 LOG_NAME=backup-restore-check

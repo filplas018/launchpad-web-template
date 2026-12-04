@@ -2,7 +2,7 @@ name: Zkušební obnova zálohy
 
 on:
   schedule:
-    # Každou neděli mimo denní zálohu (3:00 Europe/Prague) a denní kontrolu (2:30 UTC).
+    # Každou neděli po denní záloze (4:00 Europe/Prague) a denní kontrole (3:30 UTC).
     # Cron na GitHubu je v UTC: 3:45 UTC = 5:45 letního / 4:45 zimního času.
     - cron: "45 3 * * 0"
   workflow_dispatch:
@@ -41,9 +41,9 @@ jobs:
               exit 1
             fi
             # Pod zámkem nasazení sdíleným se všemi projekty – nasazení během obnovy by restartovalo
-            # databázi a paměť serveru nestačí na obojí
+            # databázi, do které se obnovuje
             echo "Čekám na zámek nasazení (může běžet nasazení)..."
-            if ! flock /tmp/hetzner-deploy.lock sh deploy/backup-restore-check.sh; then
+            if ! flock /tmp/forpsi-deploy.lock sh deploy/backup-restore-check.sh; then
               echo "::error::Zkušební obnova zálohy selhala (důvod výše). Log databáze je níže."
               docker logs --tail 80 "${SLUG}_postgres" 2>&1
               exit 1

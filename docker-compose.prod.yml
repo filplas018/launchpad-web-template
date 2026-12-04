@@ -2,30 +2,31 @@
 # Image se jen stahují z GHCR (IMAGE_REGISTRY=ghcr.io/<owner>, IMAGE_TAG=sha-<commit> zapisuje
 # deploy.yml do .env) – na serveru se nic nebuildí.
 #
-# mem_limit: server (4 GB RAM + 4 GB swap) sdílí web s vrttech. Kontejner nad limit odkládá do swapu,
-# když nestačí ani ten, OOM killer ukončí proces jen v něm. Výchozí odhad – po prvním nasazení
-# ověřit přes `docker stats --no-stream` (spotřeba vs. LIMIT).
+# mem_limit: server Forpsi (16 GB RAM + 4 GB swap) sdílí víc webů ze šablony (forpsi-proxy README).
+# Limity izolují kontejner, který se utrhne (únik paměti) – OOM killer ukončí proces jen v něm, ostatní
+# kontejnery a weby běží dál. Výchozí odhad – po prvním nasazení ověřit přes `docker stats --no-stream`
+# (spotřeba vs. LIMIT).
 services:
   frontend:
     restart: unless-stopped
-    mem_limit: 256m
+    mem_limit: 512m
   # >>> backend
 
   backend:
     restart: unless-stopped
-    mem_limit: 256m
+    mem_limit: 512m
   # <<< backend
 
   directus:
     restart: unless-stopped
-    mem_limit: 512m
+    mem_limit: 1g
     environment:
       # Logy jako JSON (docker logs <slug>_directus | jq)
       LOG_STYLE: raw
 
   postgres:
     restart: unless-stopped
-    mem_limit: 384m
+    mem_limit: 1g
   # >>> backend
 
   redis:
@@ -35,4 +36,4 @@ services:
 
   backup:
     restart: unless-stopped
-    mem_limit: 128m
+    mem_limit: 256m

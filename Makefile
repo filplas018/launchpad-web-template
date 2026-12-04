@@ -1,5 +1,5 @@
 # DX zástupci – lokální vývoj běží v Dockeru (docker-compose.yml + docker-compose.override.yml)
-# za lokální hetzner-proxy. Přehled: make help
+# za lokální forpsi-proxy. Přehled: make help
 SHELL := /bin/sh
 .DEFAULT_GOAL := help
 
@@ -34,7 +34,7 @@ up: .env proxy-net ## Lokální prostředí: build, start, stav Directusu z cms/
 	@echo "Web:   https://$(call env,SITE_DOMAIN)"
 	@echo "CMS:   https://cms.$(call env,SITE_DOMAIN)"
 	@echo "Maily: https://mail.$(call env,SITE_DOMAIN)"
-	@echo "(Caddy blok pro hetzner-proxy/Caddyfile.local: make caddy-snippet)"
+	@echo "(Caddy blok pro forpsi-proxy/Caddyfile.local: make caddy-snippet)"
 
 .PHONY: down
 down: ## Zastavení lokálního prostředí (data ve volumes zůstávají)
@@ -107,7 +107,7 @@ cms-seed: ## Výchozí obsah a fotky z cms/seed do prázdného Directusu (existu
 	$(COMPOSE) exec -T directus node /directus/seed/seed.mjs
 
 .PHONY: caddy-snippet
-caddy-snippet: .env ## Caddy blok pro hetzner-proxy vyplněný z .env
+caddy-snippet: .env ## Caddy blok pro forpsi-proxy vyplněný z .env
 	@sh deploy/render-caddy-snippet.sh
 
 .PHONY: github-settings

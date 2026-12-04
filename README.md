@@ -5,10 +5,12 @@ s backendem nebo bez něj a po nastavení secretů se web po každém pushi do `
 a nasadí. Obsah webu klient spravuje v Directusu: stránky skládá z bloků, upravuje menu, texty
 a fotky a určuje, kam chodí zprávy z formulářů.
 
-Weby běží na sdíleném Hetzner serveru vedle projektu vrttech, za centrální Caddy proxy
-z repozitáře [`hetzner-proxy`](https://github.com/filplas018/hetzner-proxy). Přebírají její
-konvence: sdílenou síť `proxy-net`, společný zámek nasazení `/tmp/hetzner-deploy.lock`, limity
-paměti kontejnerů a zálohy do Cloudflare R2 hlídané z GitHub Actions.
+Weby běží na sdíleném serveru u Forpsi (8 vCPU, 16 GB RAM) za centrální Caddy proxy z repozitáře
+[`forpsi-proxy`](https://github.com/filplas018/forpsi-proxy) (soukromý repozitář), dnes vedle
+webů javim a coufal.
+Přebírají její konvence: sdílenou síť `proxy-net`, společný zámek nasazení
+`/tmp/forpsi-deploy.lock`, limity paměti kontejnerů a zálohy do Cloudflare R2 hlídané z GitHub
+Actions.
 
 Ukázkový obsah patří vymyšlené firmě Launchpad (úvod, služby, kontakt, blog, ochrana osobních údajů).
 
@@ -25,7 +27,7 @@ Ukázkový obsah patří vymyšlené firmě Launchpad (úvod, služby, kontakt, 
 | Cache | Redis 8, jen rate limit a jen s backendem |
 | E-maily | Mailpit lokálně a v E2E, Brevo API v produkci |
 | Zálohy | kontejner s crondem, `pg_dump` + `rclone` do Cloudflare R2 |
-| Proxy | Caddy z `hetzner-proxy` (vlastní Caddy má jen E2E) |
+| Proxy | Caddy z `forpsi-proxy` (vlastní Caddy má jen E2E) |
 | CI/CD | GitHub Actions, image v GHCR, Dependabot |
 | Observabilita | Sentry (frontend i backend, volitelné), JSON logy |
 
@@ -70,12 +72,15 @@ v repozitáři šablony job „Šablona – projekt bez backendu“ v `tests.yml
 ## Rychlý start
 
 Potřebuješ Docker s Compose v2, `make` a lokálně běžící
-[`hetzner-proxy`](https://github.com/filplas018/hetzner-proxy). V jejím repozitáři spusť
-`docker compose up -d`, tím vznikne síť `proxy-net` a Caddy na portech 80/443.
+[`forpsi-proxy`](https://github.com/filplas018/forpsi-proxy). V jejím repozitáři vytvoř
+`docker-compose.override.yml`, který místo produkčního `Caddyfile` připojí `Caddyfile.local`
+(postup je v jejím README), a spusť `docker network create proxy-net` (pokud síť chybí)
+a `docker compose up -d`. Caddy pak poslouchá na portech 80/443. Lokálně může běžet jen jedna
+proxy, `hetzner-proxy` zabírá stejné porty i síť.
 
 ```sh
 cp .env.example .env    # PROJECT_SLUG, SITE_DOMAIN=<slug>.localhost, hesla (openssl rand -hex 32)
-make caddy-snippet      # výstup vlož do hetzner-proxy/Caddyfile.local a v hetzner-proxy spusť:
+make caddy-snippet      # výstup vlož do forpsi-proxy/Caddyfile.local a ve forpsi-proxy spusť:
                         # docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 make up                 # build, start, (migrace,) stav Directusu z cms/, výchozí obsah a fotky
 ```
@@ -87,7 +92,7 @@ make up                 # build, start, (migrace,) stav Directusu z cms/, výcho
 | `https://cms.<slug>.localhost` | Directus (`ADMIN_EMAIL` / `ADMIN_PASSWORD` z `.env`) |
 | `https://mail.<slug>.localhost` | Mailpit, zachycené e-maily |
 
-Certifikáty vydává lokální CA Caddy. Buď spusť `caddy trust` v kontejneru hetzner-proxy, nebo
+Certifikáty vydává lokální CA Caddy. Buď spusť `caddy trust` v kontejneru forpsi-proxy, nebo
 přidej výjimku v prohlížeči.
 
 `docker-compose.override.yml` se lokálně načte automaticky. Builduje ze zdrojáků, připojí je jako
@@ -108,7 +113,7 @@ lokálně neběží; když ho potřebuješ, spusť `docker compose --profile bac
 | `make migration m="popis"` / `make migrate` | (B) nová Alembic migrace z modelů / `alembic upgrade head` |
 | `make cms-pull` / `make cms-push` | stav Directusu do `cms/directus-config` / z něj do lokálního Directusu |
 | `make cms-seed` | výchozí obsah do prázdného Directusu (existující obsah nepřepíše) |
-| `make caddy-snippet` | Caddy blok pro `hetzner-proxy` vyplněný z `.env` (při `SITE_ENV=local` i Mailpit) |
+| `make caddy-snippet` | Caddy blok pro `forpsi-proxy` vyplněný z `.env` (při `SITE_ENV=local` i Mailpit) |
 | `make github-settings` | auto-merge a ruleset `main` s povinnými kontrolami (gh CLI, admin repozitáře) |
 | `make init BACKEND=yes\|no` | založení projektu ze šablony, jen v repozitáři šablony |
 
@@ -220,9 +225,9 @@ Komponenty jsou v `frontend/src/features/page-builder/blocks/`.
 
 ---
 
-## 0. Napojení na hetzner-proxy
+## 0. Napojení na forpsi-proxy
 
-Caddy z `hetzner-proxy` směruje provoz na kontejnery podle jejich **DNS jména v síti `proxy-net`**.
+Caddy z `forpsi-proxy` směruje provoz na kontejnery podle jejich **DNS jména v síti `proxy-net`**.
 Tuto síť sdílejí všechny projekty na serveru.
 
 - **`PROJECT_SLUG`** (např. `acme`, jen `[a-z0-9]`, unikátní na serveru) je identita projektu:
@@ -242,9 +247,9 @@ Tuto síť sdílejí všechny projekty na serveru.
     `X-Robots-Tag: noindex, nofollow`.
   - `/internal/*` vrací zvenku 404. Revalidační endpoint je dostupný jen z Docker sítě.
 - **Caddy blok** je šablona `deploy/Caddyfile.snippet`. `make caddy-snippet` ho vypíše vyplněný
-  z `.env`. Vkládá se ručně pull requestem do `hetzner-proxy/Caddyfile` (produkce)
-  a `Caddyfile.local` (`<slug>.localhost`) spolu s řádkem v tabulce projektů v README
-  `hetzner-proxy`. Její deploy Caddy plynule reloadne. FastAPI dostává cestu včetně `/api`,
+  z `.env`. Vkládá se ručně pull requestem do `forpsi-proxy/Caddyfile` (produkce, se `SITE_DOMAIN`
+  z produkčního `.env`) a `Caddyfile.local` (`<slug>.localhost`) spolu s řádkem v tabulce projektů
+  v README `forpsi-proxy`. Její deploy Caddy plynule reloadne. FastAPI dostává cestu včetně `/api`,
   routery jsou montované pod tímto prefixem.
 - **Složka na serveru:** `/home/deployer/<slug>`.
 
@@ -253,7 +258,7 @@ Tuto síť sdílejí všechny projekty na serveru.
 ## 1. Síť, bezpečnost a formuláře
 
 - **Sítě v Compose:**
-  - `proxy-net` (externí, vytváří ji `hetzner-proxy`): jen služby, na které směruje Caddy.
+  - `proxy-net` (externí, vytváří ji `forpsi-proxy`): jen služby, na které směruje Caddy.
   - `data` (`internal: true`): privátní síť projektu bez přístupu ven, je v ní databáze a cache.
   - `default`: odchozí provoz služeb mimo `proxy-net` a publikace portu Postgresu na loopback.
 
@@ -269,8 +274,8 @@ Tuto síť sdílejí všechny projekty na serveru.
 
 - **Postgres** publikuje port jen na loopback serveru (`127.0.0.1:${DB_HOST_PORT}:5432`). Z internetu
   je nedostupný a připojuje se přes SSH tunel v DBeaveru nebo pgAdminu: SSH `deployer@<server>`,
-  DB host `127.0.0.1`, port `DB_HOST_PORT`. `DB_HOST_PORT` je unikátní na serveru (vrttech má 5434,
-  weby ze šablony od 5435). Postgres je i v síti `default`, protože kontejner jen v `internal` síti
+  DB host `127.0.0.1`, port `DB_HOST_PORT`. `DB_HOST_PORT` je unikátní na serveru (javim má 5436,
+  coufal 5437). Postgres je i v síti `default`, protože kontejner jen v `internal` síti
   port publikovat nemůže (ověřeno na Dockeru 29).
 - **`proxy-net` sdílejí všechny projekty.** Kontejnery jiných projektů se dostanou na frontend,
   backend i Directus přímo, mimo Caddy. Interní endpointy proto mají vlastní autentizaci
@@ -278,7 +283,7 @@ Tuto síť sdílejí všechny projekty na serveru.
 - **Skutečná IP klienta:** Caddy nastavuje `X-Forwarded-For` a hodnotu od klienta zahazuje. Backend
   běží s `uvicorn --proxy-headers --forwarded-allow-ips="*"`, route Next.js bere poslední položku
   hlavičky. Pokud se před doménu zapne proxy Cloudflare, je potřeba `trusted_proxies` v globální
-  konfiguraci `hetzner-proxy`, což se týká všech projektů.
+  konfiguraci `forpsi-proxy`, což se týká všech projektů.
 - **Odesílání formulářů:** prohlížeč posílá formulář přímo na `/api/forms/contact`. Na klientu ho
   validuje Zod, na serveru Pydantic (backend) nebo Zod (route Next.js). Server Action se
   nepoužívá, protože server by místo IP klienta viděl IP kontejneru frontendu.
@@ -417,7 +422,9 @@ Cookies a podobná úložiště, která nejsou nezbytná pro provoz, smí web po
   off-site záloha, ne jako živé zrcadlo ani CDN. Kdyby bylo CDN potřeba, zapne se proxy Cloudflare
   pro `cms.` (cache `/assets/*`).
 - **Zálohovací kontejner `${PROJECT_SLUG}_backup`** (stejný image jako Postgres + `rclone`, crond
-  v kontejneru, skripty převzaté z vrttech) běží denně ve 3:00 Europe/Prague (vrttech zálohuje v 5:00):
+  v kontejneru) běží denně ve 4:00 Europe/Prague. Weby na serveru zálohují v různé hodiny (javim
+  3:00, coufal 2:00); nový web zvolí volnou hodinu v `backup/crontab` a podle ní posune
+  `backup-check.yml`:
   1. `pg_dump --format=custom` celé databáze, ověření `pg_restore --list`, nahrání do
      `r2:<bucket>/db/<razítko>.dump`,
   2. `rclone sync` médií do `media/current/`, změněné a smazané soubory do `media/archive/<razítko>/`,
@@ -427,7 +434,7 @@ Cookies a podobná úložiště, která nejsou nezbytná pro provoz, smí web po
   proběhne záloha navíc (kap. 6).
 - **Hlídání záloh v GitHub Actions** (selhání = červený běh = e-mail od GitHubu, ne přes Brevo):
   - `backup-check.yml` denně ověří, že poslední dump i synchronizace médií nejsou starší než 26 h.
-  - `backup-restore-check.yml` jednou týdně pod zámkem `/tmp/hetzner-deploy.lock` udělá čerstvou
+  - `backup-restore-check.yml` jednou týdně pod zámkem `/tmp/forpsi-deploy.lock` udělá čerstvou
     zálohu, obnoví ji do dočasné databáze `${PROJECT_SLUG}_restore_check` v běžícím Postgresu
     a zkontroluje ji. `app.alembic_version` musí odpovídat head migraci image backendu, tabulky
     Directusu musí existovat a každý `directus_files.filename_disk` musí být v záloze médií.
@@ -455,8 +462,8 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
     přeskakuje; přeskočený job povinnou kontrolu splní. Pro větev PR jde spustit ručně (Actions →
     Testy → Run workflow).
 - **`build.yml`** builduje `frontend`, `backend` (B), `directus` a `backup` a pushuje je do GHCR jako
-  `ghcr.io/<owner>/<slug>-<služba>:sha-<commit>`. Server image jen stahuje; build Next.js potřebuje
-  1–2 GB RAM a na sdíleném 4GB serveru by se nevešel.
+  `ghcr.io/<owner>/<slug>-<služba>:sha-<commit>`. Server image jen stahuje a nikdy nebuildí: build
+  Next.js potřebuje 1–2 GB RAM, které tak zůstávají běžícím webům, a nasazení je rychlé.
 - **`deploy.yml`** (push do `main` nebo ruční spuštění, `concurrency: deploy-production`):
   1. `tests` → `build` → `deploy`.
   2. SCP `docker-compose.yml`, `docker-compose.prod.yml`, `deploy/` a `postgres/` do
@@ -464,8 +471,9 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
      není git checkout.
   3. Zápis `.env` ze secretu `PRODUCTION_ENV` s doplněnými `IMAGE_REGISTRY=ghcr.io/<owner>`
      a `IMAGE_TAG=sha-<commit>`. `PROJECT_SLUG` v secretu se musí shodovat s proměnnou repozitáře.
-     `docker login ghcr.io` přes `GITHUB_TOKEN`.
-  4. `flock /tmp/hetzner-deploy.lock sh deploy/deploy.sh`, zámek je sdílený se všemi projekty
+     `docker login ghcr.io` přes `GITHUB_TOKEN` do vlastního `DOCKER_CONFIG` běhu, aby si souběžná
+     nasazení různých projektů nepřepisovala přihlášení.
+  4. `flock /tmp/forpsi-deploy.lock sh deploy/deploy.sh`, zámek je sdílený se všemi projekty
      na serveru:
 
      ```sh
@@ -488,7 +496,8 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
   zůstávají v GHCR a build je z cache. Migrace se automaticky nevracejí; v nouzi se obnoví dump
   z doby před nasazením (`backup/README.md`).
 - **Dependabot** (`dependabot.yml`) jednou měsíčně otevře PR pro uv, npm, Docker, Docker Compose
-  a GitHub Actions. Bezpečnostní opravy chodí hned (nastavení repozitáře). Minor a patch aktualizace
+  a GitHub Actions. Bezpečnostní opravy chodí hned, jen když jsou v nastavení repozitáře zapnuté
+  Dependabot alerts a security updates (ze šablony se nepřenáší). Minor a patch aktualizace
   zmerguje `dependabot-auto-merge.yml` po zeleném CI; major verze a `appleboy/*` čekají na ruční
   review. Merge přes `GITHUB_TOKEN` nespustí nasazení, aktualizace se nasadí s dalším merge do
   `main`. Aby auto-merge počkal na testy, potřebuje repozitář ruleset s povinnými kontrolami:
@@ -498,20 +507,23 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
 
 ## 7. Provoz
 
-- **Paměť (`mem_limit` v `docker-compose.prod.yml`):** server má 4 GB RAM + 4 GB swap a sdílí ho
-  s vrttech. Limity jsou výchozí odhad, po prvním nasazení je ověř přes `docker stats --no-stream`.
+- **Paměť (`mem_limit` v `docker-compose.prod.yml`):** server má 16 GB RAM + 4 GB swap
+  (`forpsi-proxy/server/setup-host.sh`) a sdílí ho víc webů ze šablony. Limity izolují kontejner,
+  který se utrhne, aby nevzal paměť ostatním. Web s backendem má dohromady ~3,3 GB. Limity jsou
+  výchozí odhad, po prvním nasazení je ověř přes `docker stats --no-stream`; když je kontejner
+  trvale u limitu, limit se zvedne.
 
   | Kontejner | `mem_limit` |
   |---|---|
-  | frontend | 256m |
-  | backend | 256m |
-  | directus | 512m |
-  | postgres | 384m |
+  | frontend | 512m |
+  | backend | 512m |
+  | directus | 1g |
+  | postgres | 1g |
   | redis (`maxmemory 32mb`) | 64m |
-  | backup | 128m |
+  | backup | 256m |
 
-- **Logy** zůstávají v Dockeru (rotace podle `hetzner-proxy`), agregátor na serveru není.
-  Backend loguje přes `structlog`: lokálně barevně, jinak JSON na řádek
+- **Logy** zůstávají v Dockeru (rotace 3 × 10 MB z `forpsi-proxy/server/setup-host.sh`), agregátor
+  na serveru není. Backend loguje přes `structlog`: lokálně barevně, jinak JSON na řádek
   (`docker logs <slug>_backend | jq`). Directus v produkci loguje JSON (`LOG_STYLE: raw`).
   Zálohy: `docker logs <slug>_backup`.
 - **Sentry:** frontend (`SENTRY_DSN_FRONTEND`) a backend (`SENTRY_DSN_BACKEND`) posílají
@@ -525,7 +537,8 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
 
 1. GitHub „Use this template“ → nový repozitář. V klonu spusť `make init BACKEND=yes` nebo
    `make init BACKEND=no` (potřebuje Docker) a změny commitni. V `.env` zvol `PROJECT_SLUG`,
-   `SITE_DOMAIN` a `DB_HOST_PORT` (unikátní na serveru).
+   `SITE_DOMAIN` a `DB_HOST_PORT` (unikátní na serveru). V `backup/crontab` zvol hodinu zálohy, kterou
+   nepoužívá jiný web, a podle ní posuň cron v `backup-check.yml`.
 2. Vzhled a výchozí obsah klienta:
    - barva webu (`brand-*`, `on-brand`) ve `frontend/src/app/globals.css`, favicon
      `frontend/src/app/icon.svg`,
@@ -547,8 +560,10 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
    - `make github-settings` (gh CLI, admin repozitáře) zapne „Allow auto-merge“ a ruleset `main`
      s povinnými kontrolami z `tests.yml`. Nastavení repozitáře se ze šablony nepřenáší a bez
      rulesetu by Dependabot zmergoval PR dřív, než doběhnou testy.
+   - v Settings → Advanced Security zapni Dependabot alerts a security updates, ani ty se ze
+     šablony nepřenáší.
 6. První nasazení: push do `main`.
-7. `make caddy-snippet` → PR do `hetzner-proxy` (`Caddyfile`, `Caddyfile.local`, tabulka projektů
+7. `make caddy-snippet` → PR do `forpsi-proxy` (`Caddyfile`, `Caddyfile.local`, tabulka projektů
    v README). Až po DNS, protože Caddy vystaví certifikát jen pro doménu, která už míří na server.
 8. Změň heslo admina Directusu, ověř `docker stats` a první noční zálohu (`backup-check.yml`).
 

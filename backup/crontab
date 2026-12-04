@@ -3,6 +3,7 @@
 
 # Formát: minuta hodina den_v_měsíci měsíc den_v_týdnu příkaz
 
-# Databáze a hned po ní média Directusu – každý den ve 3:00 pražského času (vrttech zálohuje v 5:00,
-# zálohy se na sdíleném serveru nepřekrývají). Pořadí a důvod viz backup-all.sh.
-0 3 * * * /usr/local/bin/backup-all.sh >> /proc/1/fd/1 2>&1
+# Databáze a hned po ní média Directusu – každý den ve 4:00 pražského času. Weby na sdíleném serveru
+# zálohují v různé hodiny (javim 3:00, coufal 2:00), aby se zálohy nepřekrývaly – nový web zvolí
+# volnou hodinu (a podle ní posune kontrolu v backup-check.yml). Pořadí a důvod viz backup-all.sh.
+0 4 * * * /usr/local/bin/backup-all.sh >> /proc/1/fd/1 2>&1
