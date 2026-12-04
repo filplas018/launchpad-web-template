@@ -127,14 +127,11 @@ services:
       REVALIDATION_URL: http://${PROJECT_SLUG}_frontend:3000/internal/revalidate
       TELEMETRY: "false"
       WEBSOCKETS_ENABLED: "false"
-      # Admin a přihlášení jdou přes Caddy (X-Forwarded-For) – rate limiter Directusu vidí IP klienta
+      # Admin a přihlášení jdou přes Caddy (X-Forwarded-For) – Directus vidí IP klienta
       IP_TRUST_PROXY: "true"
-      # Rate limit API na IP: brzdí hádání hesel a zneužití /assets. Okno 5 s s rezervou na nárazy –
-      # directus-sync a seed při nasazení posílají desítky požadavků za sebou a SSR frontendu chodí
-      # z jedné IP kontejneru.
-      RATE_LIMITER_ENABLED: "true"
-      RATE_LIMITER_POINTS: "300"
-      RATE_LIMITER_DURATION: "5"
+      # IP rate limiter Directusu (RATE_LIMITER_*) záměrně vypnutý: directus-sync push a seed běží
+      # uvnitř kontejneru (jedna IP) s desítkami souběžných požadavků a limiter by je odmítl (429).
+      # Hádání hesel brzdí pozastavení účtu po 25 chybných pokusech a pravidlo pro hesla (settings).
       # Obrázky se transformují jen podle presetů (cms/directus-config, settings) a nejvýš 4 najednou –
       # každá transformace drží celý obrázek v paměti a kontejner má mem_limit
       ASSETS_TRANSFORM_MAX_CONCURRENT: "4"

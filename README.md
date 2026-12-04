@@ -318,8 +318,9 @@ Tuto síť sdílejí všechny projekty na serveru.
   - Obrázky se transformují jen podle presetů `web-<šířka>` (`settings.json`,
     `frontend/src/lib/directus/image-presets.ts`), libovolné `?width=…` Directus odmítne – jinak by
     šlo každou kombinací parametrů vyrobit nový soubor na disku. Nejvýš 4 transformace najednou.
-  - Rate limit API na IP (300 požadavků za 5 s) a pravidlo pro hesla: aspoň 12 znaků. Účet se po
-    25 chybných přihlášeních pozastaví (`auth_login_attempts`).
+  - Hesla aspoň 12 znaků a účet se po 25 chybných přihlášeních pozastaví (`auth_login_attempts`).
+    IP rate limiter Directusu je vypnutý: `directus-sync push` a seed běží uvnitř kontejneru z jedné
+    IP a limiter by je odmítl.
 - **Caddy** (`deploy/Caddyfile.snippet`): na web jen požadavky do 1 MB (větší = 413 dřív, než je
   načte aplikace) a bezpečnostní hlavičky HSTS, `X-Frame-Options: DENY`, `nosniff`,
   `Referrer-Policy`, `Permissions-Policy` a CSP s `frame-ancestors 'none'`. CSP neomezuje skripty,
@@ -589,7 +590,8 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
      a `PRODUCTION_ENV` (obsah `.env` s produkčními hodnotami podle `.env.example`,
      `SITE_ENV=production`, `ADMIN_EMAIL`/`ADMIN_PASSWORD`/`DIRECTUS_ADMIN_TOKEN` pro první start
      Directusu, `DIRECTUS_READ_TOKEN`) a proměnnou `SSH_HOST_FINGERPRINT`
-     (`ssh-keyscan -t ed25519 <server> | ssh-keygen -lf -`, sloupec `SHA256:…`),
+     (`ssh-keyscan -t ecdsa <server> | ssh-keygen -lf -`, sloupec `SHA256:…`; akce appleboy
+     vyjednávají klíč ECDSA, otisk ED25519 by neprošel),
    - proměnná repozitáře `PROJECT_SLUG`; teprve ta zapne build, nasazení a kontroly záloh.
 6. První nasazení: push do `main`.
 7. `make caddy-snippet` → PR do `forpsi-proxy` (`Caddyfile`, `Caddyfile.local`, tabulka projektů
