@@ -64,6 +64,7 @@ $COMPOSE run --rm --no-deps -T backend alembic upgrade head
 # <<< backend
 $COMPOSE up -d $WAIT directus
 $COMPOSE exec -T directus directus-sync push
+$COMPOSE exec -T directus node /directus/access/web-reader.mjs
 $COMPOSE exec -T directus node /directus/seed/seed.mjs
 
 echo "==> Zbytek kompozice (frontend, Mailpit, Caddy …)"

@@ -9,6 +9,10 @@
 # - ruleset „Main rules“ pro výchozí větev: povinné joby z tests.yml, zákaz smazání a force-push.
 #   Bez povinných kontrol gh pr merge --auto zmerguje PR hned, ještě před doběhnutím testů.
 #   Admin repa ruleset obchází (přímý push do main, merge přes --admin, když CI nemůže běžet).
+# - environment „production“ pro secrets serveru, které smí použít jen větev main – workflow z jiné
+#   větve se k SSH klíči ani PRODUCTION_ENV nedostane. Secrets a otisk serveru se do něj zadávají ručně
+#   (README kap. 8).
+# - Dependabot alerts a bezpečnostní aktualizace.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -57,7 +61,22 @@ else
   echo "$ruleset" | gh api --silent -X POST 'repos/{owner}/{repo}/rulesets' --input -
 fi
 
+gh api --silent -X PUT 'repos/{owner}/{repo}/environments/production' --input - <<'EOF'
+{ "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true } }
+EOF
+if ! gh api 'repos/{owner}/{repo}/environments/production/deployment-branch-policies' \
+  --jq '.branch_policies[] | select(.type == "branch") | .name' | grep -qx main; then
+  gh api --silent -X POST 'repos/{owner}/{repo}/environments/production/deployment-branch-policies' \
+    -f name=main -f type=branch
+fi
+
+gh api --silent -X PUT 'repos/{owner}/{repo}/vulnerability-alerts'
+gh api --silent -X PUT 'repos/{owner}/{repo}/automated-security-fixes'
+
 gh api 'repos/{owner}/{repo}' --jq '"\(.full_name): allow_auto_merge=\(.allow_auto_merge)"'
 gh api "repos/{owner}/{repo}/rulesets" --jq ".[] | select(.name == \"$RULESET_NAME\") | \"ruleset \(.name) (\(.enforcement))\""
+gh api 'repos/{owner}/{repo}/environments/production/deployment-branch-policies' \
+  --jq '"environment production: jen větev " + ([.branch_policies[].name] | join(", "))'
+echo "Secrets a proměnné environment production zadejte ručně (README kap. 8)."
 echo "Povinné kontroly:"
 sed -n 's/^    name: /  - /p' .github/workflows/tests.yml

@@ -17,3 +17,8 @@ def test_brevo_backend_requires_api_key() -> None:
 def test_rate_limit_secret_must_be_long() -> None:
     with pytest.raises(ValidationError, match="rate_limit_secret"):
         make_settings(rate_limit_secret="short")
+
+
+def test_directus_read_token_must_be_long() -> None:
+    with pytest.raises(ValidationError, match="directus_read_token"):
+        make_settings(directus_read_token="short")

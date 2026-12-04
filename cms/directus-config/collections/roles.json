@@ -5,5 +5,12 @@
     "icon": "verified",
     "name": "Administrator",
     "parent": null
+  },
+  {
+    "_syncId": "_sync_web_reader_role",
+    "description": "Server webu (frontend, backend) – jen čtení obsahu, přístup tokenem bez přihlášení (cms/access/web-reader.mjs)",
+    "icon": "travel_explore",
+    "name": "Web – čtení",
+    "parent": null
   }
 ]

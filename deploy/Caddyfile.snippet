@@ -1,6 +1,22 @@
 # --- ${PROJECT_SLUG} (${SITE_DOMAIN}) – launchpad-web-template, vyrenderováno `make caddy-snippet` ---
 ${SITE_DOMAIN} {
 	encode zstd gzip
+	# Web přijímá jen malé požadavky (formuláře v JSON) – větší tělo by backend načetl celé do paměti
+	# ještě před rate limitem
+	request_body {
+		max_size 1MB
+	}
+	# Bezpečnostní hlavičky: HTTPS natrvalo, žádné vkládání webu do cizích stránek (clickjacking),
+	# prohlížeč nehádá typ souboru, cizím webům jen doména v Referer. CSP jen omezuje rámy, <base>
+	# a pluginy – skripty neomezuje, protože GTM načítá značky z různých domén.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+	}
 	# >>> backend
 	handle /api/* {
 		reverse_proxy ${PROJECT_SLUG}_backend:8000
@@ -24,6 +40,12 @@ www.${SITE_DOMAIN} {
 
 cms.${SITE_DOMAIN} {
 	encode zstd gzip
-	header X-Robots-Tag "noindex, nofollow"
+	# CSP a ochranu proti rámům nastavuje Directus sám (administrace se vkládá do vlastních rámů)
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
 	reverse_proxy ${PROJECT_SLUG}_directus:8055
 }

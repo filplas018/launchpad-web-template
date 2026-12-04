@@ -1,6 +1,6 @@
 [
   {
-    "_syncId": "1ecf3162-78f1-4db3-9683-73b7e41176f7",
+    "_syncId": "d336058b-1696-42f8-8486-e1aa6122ad76",
     "action": "read",
     "collection": "articles",
     "fields": [
@@ -11,199 +11,199 @@
         "_eq": "published"
       }
     },
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "12333954-63f3-4847-89dc-c9fb7cb4ca1d",
+    "_syncId": "85e8ae84-7899-4e3c-acbd-4d3828386dd4",
     "action": "read",
     "collection": "block_articles",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "1c296113-9066-4c6b-a664-8f093a7a3ef5",
-    "action": "read",
-    "collection": "block_contacts_items",
-    "fields": [
-      "*"
-    ],
-    "permissions": {},
-    "policy": "_sync_default_public_policy",
-    "presets": null,
-    "validation": null
-  },
-  {
-    "_syncId": "11d23d57-fa3e-4a20-9452-6549f4cb40dd",
+    "_syncId": "47eea781-c656-47a3-95a1-f51f489d083d",
     "action": "read",
     "collection": "block_contacts",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "7807534c-dc1a-4c70-89ee-778ee91a4d76",
+    "_syncId": "42afc238-7223-4a24-8dbb-ae3b6a1e1ef3",
+    "action": "read",
+    "collection": "block_contacts_items",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_web_reader_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "02009649-b80b-409d-8d21-53e39db694a6",
     "action": "read",
     "collection": "block_cta",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "ce5511fb-f2b0-4d69-ac5b-bee3e6b56b77",
+    "_syncId": "7e5af690-6e93-4a8b-9b57-39b5ef095dda",
     "action": "read",
     "collection": "block_faq",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "3ac9cf9a-4303-4907-9f00-03d5b4967c32",
+    "_syncId": "420f7b7e-5800-475c-a733-cf1e3cfc7b42",
     "action": "read",
     "collection": "block_feature_band",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "3b178dd1-8fb3-4736-b63b-370be84e51eb",
+    "_syncId": "8c8dab0d-73b0-4097-b3ee-0e53f66dc99d",
     "action": "read",
     "collection": "block_form",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "b42365dd-25c8-4edf-b666-c6f25720f569",
+    "_syncId": "43390a83-4f30-48f2-ac6e-19fa25085eda",
     "action": "read",
     "collection": "block_hero",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "58ff7295-78e4-48d0-a295-727f25bbd185",
+    "_syncId": "ff420222-f382-45e4-b1b6-a12ebb5eb015",
     "action": "read",
     "collection": "block_image_text",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "ca6548fb-b2ad-4330-8464-af891c4009ae",
+    "_syncId": "a1658ab0-1ebd-4ffd-8cb8-1206c7d5d576",
     "action": "read",
     "collection": "block_locations",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "194f3277-3e3d-4ce2-8276-72236afb1483",
+    "_syncId": "e14469ce-fc03-4f5b-a5ff-f2243e11f6d4",
     "action": "read",
     "collection": "block_services",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "43189cde-6ba0-438d-b866-ee514f772ae2",
+    "_syncId": "42c28ac1-851a-4d8a-b7dd-c71b37873ce9",
     "action": "read",
     "collection": "block_stats",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "9505cab0-cb46-4f6c-9bf9-139d130207e1",
+    "_syncId": "141ea55b-a060-47f6-b85f-e41c2d11e92f",
     "action": "read",
     "collection": "block_steps",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "302c45c3-73a2-4e0c-afa4-b251324d7c99",
+    "_syncId": "adcd28ef-418e-416b-819a-5ed155640f52",
     "action": "read",
     "collection": "block_text",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "7807f26b-2822-4336-9d7a-f16125032b91",
-    "action": "read",
-    "collection": "block_tiles_items",
-    "fields": [
-      "*"
-    ],
-    "permissions": {},
-    "policy": "_sync_default_public_policy",
-    "presets": null,
-    "validation": null
-  },
-  {
-    "_syncId": "f39217a2-b415-45e7-a6d4-f574e476ff49",
+    "_syncId": "df105974-fa6a-4bb2-862a-d4c6e87dd96b",
     "action": "read",
     "collection": "block_tiles",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "8cb7c6d9-fa6e-4dae-a196-208ba6a0a14e",
+    "action": "read",
+    "collection": "block_tiles_items",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
@@ -214,25 +214,41 @@
     "fields": [
       "*"
     ],
-    "permissions": {},
+    "permissions": {
+      "type": {
+        "_starts_with": "image/"
+      }
+    },
     "policy": "_sync_default_public_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "e5439701-7e9f-49df-a757-1e92f77ab7c4",
+    "_syncId": "466918b6-a275-42a6-957d-d64941b9e3a0",
+    "action": "read",
+    "collection": "directus_files",
+    "fields": [
+      "*"
+    ],
+    "permissions": {},
+    "policy": "_sync_web_reader_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "5acc4f01-2679-443b-9a98-2645290e80b0",
     "action": "read",
     "collection": "locations",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "c8fca05f-e010-4092-af03-a665f1e95373",
+    "_syncId": "dafc0cba-e963-464c-8aab-8cff03af7f9b",
     "action": "read",
     "collection": "menu_items",
     "fields": [
@@ -243,12 +259,28 @@
         "_eq": true
       }
     },
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "35ee0584-29d9-4950-a4fa-21cbfe351390",
+    "_syncId": "55e709af-10cd-4648-bf88-ea46b8e1790a",
+    "action": "read",
+    "collection": "pages",
+    "fields": [
+      "*"
+    ],
+    "permissions": {
+      "status": {
+        "_eq": "published"
+      }
+    },
+    "policy": "_sync_web_reader_policy",
+    "presets": null,
+    "validation": null
+  },
+  {
+    "_syncId": "3f3366fb-3769-4e70-819b-eaea8c793246",
     "action": "read",
     "collection": "pages_blocks",
     "fields": [
@@ -261,28 +293,12 @@
         }
       }
     },
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "d74fe2a9-f310-47c6-aae5-641402d0a43a",
-    "action": "read",
-    "collection": "pages",
-    "fields": [
-      "*"
-    ],
-    "permissions": {
-      "status": {
-        "_eq": "published"
-      }
-    },
-    "policy": "_sync_default_public_policy",
-    "presets": null,
-    "validation": null
-  },
-  {
-    "_syncId": "aec0109b-5377-4c35-9537-8dfee21287b1",
+    "_syncId": "1986cc40-6add-4f32-8bce-f8125af3a69e",
     "action": "read",
     "collection": "promo_banners",
     "fields": [
@@ -293,12 +309,12 @@
         "_eq": "published"
       }
     },
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "6e494288-8667-433f-aa69-dfe1d83409ac",
+    "_syncId": "c4ccbe27-37b1-4ecd-8151-3032dd304de7",
     "action": "read",
     "collection": "services",
     "fields": [
@@ -309,19 +325,19 @@
         "_eq": "published"
       }
     },
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   },
   {
-    "_syncId": "e054ff3a-c7df-42de-88cf-8c17f731a995",
+    "_syncId": "c8ddcbf5-9f66-4a71-8140-cb562f5e7ad6",
     "action": "read",
     "collection": "site_settings",
     "fields": [
       "*"
     ],
     "permissions": {},
-    "policy": "_sync_default_public_policy",
+    "policy": "_sync_web_reader_policy",
     "presets": null,
     "validation": null
   }

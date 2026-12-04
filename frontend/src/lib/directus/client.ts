@@ -1,3 +1,5 @@
+import { getEnv } from "../env";
+
 export type DirectusQuery = Record<string, string>;
 
 export class DirectusRequestError extends Error {
@@ -10,14 +12,15 @@ export class DirectusRequestError extends Error {
   }
 }
 
-// Čte data kolekce přes REST API bez tokenu (Public role vidí jen publikované položky).
+// Čte data kolekce přes REST API tokenem uživatele „Web – čtení“ (DIRECTUS_READ_TOKEN; jeho role
+// vidí jen publikované položky, veřejná role jen obrázky).
 // Odpověď se ukládá do datové cache Next.js s tagem kolekce – Directus Flow ji po změně
 // invaliduje přes /internal/revalidate (revalidateTag(<kolekce>)). Dotaz, který čte i vnořené
 // kolekce (stránka s bloky), předá jejich tagy v `tags`, aby ho obnovila změna kterékoliv z nich.
 async function fetchData<T>(baseUrl: string, collection: string, query: DirectusQuery, tags?: string[]): Promise<T> {
   const params = new URLSearchParams(query);
   const response = await fetch(`${baseUrl}/items/${collection}?${params.toString()}`, {
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", Authorization: `Bearer ${getEnv().DIRECTUS_READ_TOKEN}` },
     cache: "force-cache",
     next: { tags: tags ?? [collection] },
   });

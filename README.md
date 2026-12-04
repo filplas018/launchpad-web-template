@@ -50,7 +50,7 @@ Ukázkový obsah patří vymyšlené firmě Launchpad (úvod, služby, kontakt, 
 
 Prohlížeč žádný rozdíl nepozná. Adresa, tělo i odpovědi jsou stejné (403 Turnstile, 429 rate
 limit), stejně jako honeypot a Turnstile. Příjemce určuje provozovna vybraná v bloku Formulář.
-Server ji načte z veřejného `/items/locations/<id>` Directusu, a když nejde načíst nebo nemá
+Server ji načte z `/items/locations/<id>` Directusu (tokenem jen pro čtení), a když nejde načíst nebo nemá
 e-mail, použije `CONTACT_EMAIL_TO`. Bez backendu dostává e-mailové proměnné (`BREVO_API_KEY`,
 `MAIL_FROM`, `TURNSTILE_SECRET_KEY` …) frontend. Lokálně a v E2E posílá do Mailpitu přes jeho
 HTTP API. Backend se vyplatí, jakmile web potřebuje data na serveru: uložené zprávy, objednávky
@@ -88,7 +88,7 @@ make up                 # build, start, (migrace,) stav Directusu z cms/, výcho
 | Adresa | Co tam je |
 |---|---|
 | `https://<slug>.localhost` | web |
-| `https://<slug>.localhost/api/docs` | dokumentace API (jen s backendem) |
+| `https://<slug>.localhost/api/docs` | dokumentace API (jen s backendem a mimo produkci) |
 | `https://cms.<slug>.localhost` | Directus (`ADMIN_EMAIL` / `ADMIN_PASSWORD` z `.env`) |
 | `https://mail.<slug>.localhost` | Mailpit, zachycené e-maily |
 
@@ -180,9 +180,10 @@ Komponenty jsou v `frontend/src/features/page-builder/blocks/`.
   a bez animací.
 - **Vyhrazené adresy:** `/sluzby/<cokoliv>` a `/blog/<cokoliv>` patří šablonám služby a článku,
   validace pole Adresa v CMS je odmítne.
-- **Koncepty:** role Public vidí jen publikované stránky a jejich pořadí bloků (`pages_blocks`).
-  Kolekce bloků stav nemají, takže blok rozpracované stránky přečte přes API Directusu každý, kdo
-  zná jeho ID. Do konceptu proto nepatří nic tajného.
+- **Koncepty:** frontend a backend čtou Directus tokenem uživatele „Web – čtení“, jehož role vidí
+  jen publikované stránky a jejich pořadí bloků. Kolekce bloků stav nemají, takže tento token přečte
+  i blok rozpracované stránky; bez tokenu (veřejná role) přes API nejde přečíst nic kromě obrázků
+  (kap. 1).
 - **Schéma** (kolekce, pole, oprávnění, Flow, výchozí sloupce seznamů) je v gitu
   v `cms/directus-config` (kap. 5). Mění se lokálně v administraci a ukládá přes `make cms-pull`.
 - **Výchozí obsah** je v `cms/seed/`: `content.mjs` (stránky z bloků, menu, provozovny, služby …)
@@ -307,6 +308,24 @@ Tuto síť sdílejí všechny projekty na serveru.
   - Honeypot se vyhodnotí dřív, takže na zjevného bota se Cloudflare vůbec nevolá.
   - Lokálně a v E2E se používají testovací klíče Cloudflare, které vždy projdou (`.env.example`,
     `.env.e2e`).
+- **Directus:**
+  - Veřejná role (bez tokenu) vidí jen soubory typu `image/*`. Obsah, koncepty, nastavení ani jiné
+    soubory (PDF, dokumenty) přes API bez tokenu přečíst nejde.
+  - Frontend a backend čtou obsah tokenem `DIRECTUS_READ_TOKEN` uživatele „Web – čtení“. Uživatele
+    zakládá a token mu nastavuje `cms/access/web-reader.mjs` po každém `directus-sync push`
+    (`make cms-push`, `deploy.sh`, E2E). Nemá e-mail ani heslo, takže se jím nejde přihlásit ani ho
+    zablokovat hádáním hesla, a jeho policy povoluje token jen z privátních adres (Docker sítě).
+  - Obrázky se transformují jen podle presetů `web-<šířka>` (`settings.json`,
+    `frontend/src/lib/directus/image-presets.ts`), libovolné `?width=…` Directus odmítne – jinak by
+    šlo každou kombinací parametrů vyrobit nový soubor na disku. Nejvýš 4 transformace najednou.
+  - Rate limit API na IP (300 požadavků za 5 s) a pravidlo pro hesla: aspoň 12 znaků. Účet se po
+    25 chybných přihlášeních pozastaví (`auth_login_attempts`).
+- **Caddy** (`deploy/Caddyfile.snippet`): na web jen požadavky do 1 MB (větší = 413 dřív, než je
+  načte aplikace) a bezpečnostní hlavičky HSTS, `X-Frame-Options: DENY`, `nosniff`,
+  `Referrer-Policy`, `Permissions-Policy` a CSP s `frame-ancestors 'none'`. CSP neomezuje skripty,
+  protože GTM načítá značky z různých domén. Na `cms.` HSTS, `nosniff` a `Referrer-Policy`; CSP
+  nastavuje Directus sám.
+- **Dokumentace API** (`/api/docs`, `/api/openapi.json`) je na produkci vypnutá.
 
 ---
 
@@ -465,7 +484,8 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
   `ghcr.io/<owner>/<slug>-<služba>:sha-<commit>`. Server image jen stahuje a nikdy nebuildí: build
   Next.js potřebuje 1–2 GB RAM, které tak zůstávají běžícím webům, a nasazení je rychlé.
 - **`deploy.yml`** (push do `main` nebo ruční spuštění, `concurrency: deploy-production`):
-  1. `tests` → `build` → `deploy`.
+  1. `tests` → `build` → `deploy`. Testy i build běží nad stejným commitem, který se nasadí (i při
+     rollbacku).
   2. SCP `docker-compose.yml`, `docker-compose.prod.yml`, `deploy/` a `postgres/` do
      `/home/deployer/<slug>_release`, pak `rsync --delete` do `/home/deployer/<slug>`. Na serveru
      není git checkout.
@@ -486,20 +506,27 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
      $COMPOSE up -d --wait directus                        # Directus migruje své systémové tabulky
      $COMPOSE exec -T directus directus-sync diff          # plán změn do logu
      $COMPOSE exec -T directus directus-sync push          # schéma, role, oprávnění, Flows
+     $COMPOSE exec -T directus node /directus/access/web-reader.mjs   # token „Web – čtení“
      $COMPOSE exec -T directus node /directus/seed/seed.mjs   # výchozí obsah jen do prázdného CMS
      $COMPOSE up -d --wait --remove-orphans                # zbytek kompozice
      # kontroly: /api/health, frontend HTTP 200, /server/health Directusu, běží všechny kontejnery,
      # backup-check.sh (zápis do R2)
      docker image prune -af                                # i staré tagy sha-… (zůstávají v GHCR)
      ```
+
+  Secrets serveru (`SERVER_IP`, `SSH_PRIVATE_KEY`, `PRODUCTION_ENV`) a proměnná
+  `SSH_HOST_FINGERPRINT` jsou v environment `production`, které smí použít jen větev `main` – workflow
+  z jiné větve se k nim nedostane. Deploy i kontroly záloh se připojí jen k serveru s tímto otiskem
+  klíče. Každý projekt má vlastní SSH klíč (v `authorized_keys` s volbou `restrict`).
 - **Rollback:** ruční spuštění `deploy.yml` se starším commitem v parametru `ref`. Image podle `sha`
   zůstávají v GHCR a build je z cache. Migrace se automaticky nevracejí; v nouzi se obnoví dump
   z doby před nasazením (`backup/README.md`).
 - **Dependabot** (`dependabot.yml`) jednou měsíčně otevře PR pro uv, npm, Docker, Docker Compose
   a GitHub Actions. Bezpečnostní opravy chodí hned, jen když jsou v nastavení repozitáře zapnuté
   Dependabot alerts a security updates (ze šablony se nepřenáší). Minor a patch aktualizace
-  zmerguje `dependabot-auto-merge.yml` po zeleném CI; major verze a `appleboy/*` čekají na ruční
-  review. Merge přes `GITHUB_TOKEN` nespustí nasazení, aktualizace se nasadí s dalším merge do
+  zmerguje `dependabot-auto-merge.yml` po zeleném CI; major verze a všechny akce GitHub Actions
+  čekají na ruční review. Akce jsou připnuté na commit (SHA), Dependabot je posouvá i s komentářem
+  verze. Merge přes `GITHUB_TOKEN` nespustí nasazení, aktualizace se nasadí s dalším merge do
   `main`. Aby auto-merge počkal na testy, potřebuje repozitář ruleset s povinnými kontrolami:
   `make github-settings`.
 
@@ -552,16 +579,18 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
    Sentry (FE, BE), widget Cloudflare Turnstile (hostname = doména webu, režim Managed) →
    `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
 5. GitHub:
-   - secrets `SERVER_IP` a `SSH_PRIVATE_KEY` (stejné jako ostatní projekty),
-   - secret `PRODUCTION_ENV`, tedy obsah `.env` s produkčními hodnotami podle `.env.example`,
-     `SITE_ENV=production` a `ADMIN_EMAIL`/`ADMIN_PASSWORD`/`DIRECTUS_ADMIN_TOKEN` pro první start
-     Directusu,
-   - proměnná repozitáře `PROJECT_SLUG`; teprve ta zapne build, nasazení a kontroly záloh,
-   - `make github-settings` (gh CLI, admin repozitáře) zapne „Allow auto-merge“ a ruleset `main`
-     s povinnými kontrolami z `tests.yml`. Nastavení repozitáře se ze šablony nepřenáší a bez
-     rulesetu by Dependabot zmergoval PR dřív, než doběhnou testy.
-   - v Settings → Advanced Security zapni Dependabot alerts a security updates, ani ty se ze
-     šablony nepřenáší.
+   - `make github-settings` (gh CLI, admin repozitáře) zapne „Allow auto-merge“, ruleset `main`
+     s povinnými kontrolami z `tests.yml`, Dependabot alerts a security updates a založí environment
+     `production`, které smí použít jen větev `main`. Nastavení repozitáře se ze šablony nepřenáší
+     a bez rulesetu by Dependabot zmergoval PR dřív, než doběhnou testy.
+   - vlastní SSH klíč projektu: `ssh-keygen -t ed25519 -N '' -f <slug>_deploy`, veřejnou část na
+     server do `~deployer/.ssh/authorized_keys` jako `restrict ssh-ed25519 …`,
+   - do environment `production` secrets `SERVER_IP`, `SSH_PRIVATE_KEY` (soukromá část klíče)
+     a `PRODUCTION_ENV` (obsah `.env` s produkčními hodnotami podle `.env.example`,
+     `SITE_ENV=production`, `ADMIN_EMAIL`/`ADMIN_PASSWORD`/`DIRECTUS_ADMIN_TOKEN` pro první start
+     Directusu, `DIRECTUS_READ_TOKEN`) a proměnnou `SSH_HOST_FINGERPRINT`
+     (`ssh-keyscan -t ed25519 <server> | ssh-keygen -lf -`, sloupec `SHA256:…`),
+   - proměnná repozitáře `PROJECT_SLUG`; teprve ta zapne build, nasazení a kontroly záloh.
 6. První nasazení: push do `main`.
 7. `make caddy-snippet` → PR do `forpsi-proxy` (`Caddyfile`, `Caddyfile.local`, tabulka projektů
    v README). Až po DNS, protože Caddy vystaví certifikát jen pro doménu, která už míří na server.

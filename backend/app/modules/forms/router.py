@@ -33,6 +33,7 @@ def get_contact_service(
         recipients=RecipientResolver(
             client=http_client,
             directus_url=str(settings.directus_internal_url),
+            read_token=settings.directus_read_token.get_secret_value(),
             fallback=settings.contact_email_to,
         ),
         turnstile=TurnstileVerifier(http_client, turnstile_secret) if turnstile_secret else None,

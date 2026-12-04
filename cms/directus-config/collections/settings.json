@@ -26,7 +26,7 @@
     "ai_openai_compatible_name": null,
     "ai_system_prompt": null,
     "auth_login_attempts": 25,
-    "auth_password_policy": null,
+    "auth_password_policy": "/^.{12,}$/",
     "basemaps": null,
     "collaborative_editing_enabled": false,
     "custom_aspect_ratios": null,
@@ -58,8 +58,109 @@
     "report_bug_url": null,
     "report_error_url": null,
     "report_feature_url": null,
-    "storage_asset_presets": null,
-    "storage_asset_transform": "all",
+    "storage_asset_presets": [
+      {
+        "fit": "inside",
+        "format": "webp",
+        "height": null,
+        "key": "web-64",
+        "quality": 75,
+        "transforms": [],
+        "width": 64,
+        "withoutEnlargement": true
+      },
+      {
+        "fit": "inside",
+        "format": "webp",
+        "height": null,
+        "key": "web-128",
+        "quality": 75,
+        "transforms": [],
+        "width": 128,
+        "withoutEnlargement": true
+      },
+      {
+        "fit": "inside",
+        "format": "webp",
+        "height": null,
+        "key": "web-256",
+        "quality": 75,
+        "transforms": [],
+        "width": 256,
+        "withoutEnlargement": true
+      },
+      {
+        "fit": "inside",
+        "format": "webp",
+        "height": null,
+        "key": "web-384",
+        "quality": 75,
+        "transforms": [],
+        "width": 384,
+        "withoutEnlargement": true
+      },
+      {
+        "fit": "inside",
+        "format": "webp",
+        "height": null,
+        "key": "web-640",
+        "quality": 75,
+        "transforms": [],
+        "width": 640,
+        "withoutEnlargement": true
+      },
+      {
+        "fit": "inside",
+        "format": "webp",
+        "height": null,
+        "key": "web-828",
+        "quality": 75,
+        "transforms": [],
+        "width": 828,
+        "withoutEnlargement": true
+      },
+      {
+        "fit": "inside",
+        "format": "webp",
+        "height": null,
+        "key": "web-1080",
+        "quality": 75,
+        "transforms": [],
+        "width": 1080,
+        "withoutEnlargement": true
+      },
+      {
+        "fit": "inside",
+        "format": "webp",
+        "height": null,
+        "key": "web-1280",
+        "quality": 75,
+        "transforms": [],
+        "width": 1280,
+        "withoutEnlargement": true
+      },
+      {
+        "fit": "inside",
+        "format": "webp",
+        "height": null,
+        "key": "web-1920",
+        "quality": 75,
+        "transforms": [],
+        "width": 1920,
+        "withoutEnlargement": true
+      },
+      {
+        "fit": "inside",
+        "format": "webp",
+        "height": null,
+        "key": "web-2560",
+        "quality": 75,
+        "transforms": [],
+        "width": 2560,
+        "withoutEnlargement": true
+      }
+    ],
+    "storage_asset_transform": "presets",
     "storage_default_folder": null,
     "theme_dark_overrides": null,
     "theme_light_overrides": null,

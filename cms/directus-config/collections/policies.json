@@ -32,5 +32,26 @@
         "user": null
       }
     ]
+  },
+  {
+    "_syncId": "_sync_web_reader_policy",
+    "admin_access": false,
+    "app_access": false,
+    "description": "Čtení obsahu webu tokenem z Docker sítě (frontend, backend). Veřejná role vidí jen obrázky.",
+    "enforce_tfa": false,
+    "icon": "visibility",
+    "ip_access": [
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16"
+    ],
+    "name": "Web – čtení obsahu",
+    "roles": [
+      {
+        "role": "_sync_web_reader_role",
+        "sort": null,
+        "user": null
+      }
+    ]
   }
 ]

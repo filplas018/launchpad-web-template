@@ -99,8 +99,9 @@ cms-pull: ## Stav Directusu (schéma, role, oprávnění, Flows) → cms/directu
 	$(COMPOSE) exec -T directus directus-sync pull
 
 .PHONY: cms-push
-cms-push: ## cms/directus-config → lokální Directus
+cms-push: ## cms/directus-config → lokální Directus (+ token uživatele „Web – čtení“)
 	$(COMPOSE) exec -T directus directus-sync push
+	$(COMPOSE) exec -T directus node /directus/access/web-reader.mjs
 
 .PHONY: cms-seed
 cms-seed: ## Výchozí obsah a fotky z cms/seed do prázdného Directusu (existující obsah nepřepíše)

@@ -24,6 +24,8 @@ services:
       SITE_ENV: ${SITE_ENV}
       DIRECTUS_INTERNAL_URL: http://${PROJECT_SLUG}_directus:8055
       DIRECTUS_PUBLIC_URL: https://cms.${SITE_DOMAIN}
+      # Token jen pro čtení obsahu (cms/access/web-reader.mjs) – veřejná role vidí jen obrázky
+      DIRECTUS_READ_TOKEN: ${DIRECTUS_READ_TOKEN:?Nastavte DIRECTUS_READ_TOKEN v .env}
       # >>> backend
       API_INTERNAL_URL: http://${PROJECT_SLUG}_backend:8000
       # <<< backend
@@ -73,6 +75,7 @@ services:
       MAIL_FROM_NAME: ${MAIL_FROM_NAME}
       # Příjemce formuláře se čte z Directusu (místo vybrané v bloku formuláře); CONTACT_EMAIL_TO je záloha
       DIRECTUS_INTERNAL_URL: http://${PROJECT_SLUG}_directus:8055
+      DIRECTUS_READ_TOKEN: ${DIRECTUS_READ_TOKEN:?Nastavte DIRECTUS_READ_TOKEN v .env}
       CONTACT_EMAIL_TO: ${CONTACT_EMAIL_TO}
     healthcheck:
       test:
@@ -107,6 +110,8 @@ services:
       ADMIN_TOKEN: ${DIRECTUS_ADMIN_TOKEN}
       # Token pro directus-sync CLI uvnitř kontejneru (cms/directus-sync.config.cjs)
       DIRECTUS_ADMIN_TOKEN: ${DIRECTUS_ADMIN_TOKEN}
+      # Token uživatele „Web – čtení“ pro frontend a backend (cms/access/web-reader.mjs)
+      DIRECTUS_READ_TOKEN: ${DIRECTUS_READ_TOKEN:?Nastavte DIRECTUS_READ_TOKEN v .env}
       DB_CLIENT: pg
       DB_HOST: ${PROJECT_SLUG}_postgres
       DB_PORT: "5432"
@@ -124,6 +129,15 @@ services:
       WEBSOCKETS_ENABLED: "false"
       # Admin a přihlášení jdou přes Caddy (X-Forwarded-For) – rate limiter Directusu vidí IP klienta
       IP_TRUST_PROXY: "true"
+      # Rate limit API na IP: brzdí hádání hesel a zneužití /assets. Okno 5 s s rezervou na nárazy –
+      # directus-sync a seed při nasazení posílají desítky požadavků za sebou a SSR frontendu chodí
+      # z jedné IP kontejneru.
+      RATE_LIMITER_ENABLED: "true"
+      RATE_LIMITER_POINTS: "300"
+      RATE_LIMITER_DURATION: "5"
+      # Obrázky se transformují jen podle presetů (cms/directus-config, settings) a nejvýš 4 najednou –
+      # každá transformace drží celý obrázek v paměti a kontejner má mem_limit
+      ASSETS_TRANSFORM_MAX_CONCURRENT: "4"
     volumes:
       - uploads:/directus/uploads
     healthcheck:

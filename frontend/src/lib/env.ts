@@ -15,6 +15,8 @@ const envSchema = z.object({
   SITE_ENV: z.enum(siteEnvironments),
   DIRECTUS_INTERNAL_URL: baseUrl,
   DIRECTUS_PUBLIC_URL: baseUrl,
+  // Token uživatele „Web – čtení“ (cms/access/web-reader.mjs) – veřejná role Directusu vidí jen obrázky
+  DIRECTUS_READ_TOKEN: z.string().min(32, "DIRECTUS_READ_TOKEN musí mít alespoň 32 znaků"),
   REVALIDATION_SECRET: z.string().min(16, "REVALIDATION_SECRET musí mít alespoň 16 znaků"),
   SENTRY_DSN: optional(z.url()),
   GTM_ID: optional(z.string().regex(/^GTM-[A-Z0-9]+$/, "GTM_ID musí mít tvar GTM-XXXXXXX")),

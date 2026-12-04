@@ -2,8 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import { DirectusRequestError, fetchItems, fetchSingleton } from "./client";
 
+vi.mock("../env", () => ({ getEnv: () => ({ DIRECTUS_READ_TOKEN: "r".repeat(32) }) }));
+
+const HEADERS = { Accept: "application/json", Authorization: `Bearer ${"r".repeat(32)}` };
+
 describe("fetchItems", () => {
-  it("čte kolekci bez tokenu, s datovou cache a tagem kolekce", async () => {
+  it("čte kolekci tokenem jen pro čtení, s datovou cache a tagem kolekce", async () => {
     const fetchMock = vi.fn(async () => Response.json({ data: [{ id: 1 }] }));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -12,7 +16,7 @@ describe("fetchItems", () => {
     expect(items).toEqual([{ id: 1 }]);
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
       "http://acme_directus:8055/items/articles?fields=id&sort=-published_at",
-      { headers: { Accept: "application/json" }, cache: "force-cache", next: { tags: ["articles"] } },
+      { headers: HEADERS, cache: "force-cache", next: { tags: ["articles"] } },
     );
   });
 
@@ -23,7 +27,7 @@ describe("fetchItems", () => {
     await fetchItems("http://acme_directus:8055", "menu_items", { fields: "id" }, ["menu_items", "pages"]);
 
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith("http://acme_directus:8055/items/menu_items?fields=id", {
-      headers: { Accept: "application/json" },
+      headers: HEADERS,
       cache: "force-cache",
       next: { tags: ["menu_items", "pages"] },
     });
@@ -48,7 +52,7 @@ describe("fetchSingleton", () => {
 
     expect(settings).toEqual({ id: 1, site_name: "Launchpad" });
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith("http://acme_directus:8055/items/site_settings?fields=*", {
-      headers: { Accept: "application/json" },
+      headers: HEADERS,
       cache: "force-cache",
       next: { tags: ["site_settings"] },
     });

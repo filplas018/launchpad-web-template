@@ -1,8 +1,9 @@
 name: Automatický merge Dependabotu
 
 # Menší aktualizace (minor/patch) od Dependabota zmerguje GitHub sám, jakmile projdou povinné
-# kontroly z tests.yml (backend, frontend, types; E2E se v PR přeskakuje). Velké verze a akce pro nasazení na server
-# (appleboy/*) čekají na ruční review – CI v pull requestu nasazení neotestuje.
+# kontroly z tests.yml (backend, frontend, types; E2E se v PR přeskakuje). Velké verze a všechny
+# akce GitHub Actions čekají na ruční review – akce dostávají SSH klíč serveru a zápis do GHCR
+# a CI v pull requestu nasazení neotestuje.
 #
 # Předpoklady v nastavení repozitáře (bez nich by se PR zmergoval ještě před doběhnutím testů),
 # nastaví je `make github-settings`:
@@ -25,13 +26,13 @@ jobs:
     steps:
       - name: Údaje o aktualizaci
         id: metadata
-        uses: dependabot/fetch-metadata@v3
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
       - name: Zapnout automatický merge
         if: >-
           (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
            steps.metadata.outputs.update-type == 'version-update:semver-minor') &&
-          !contains(steps.metadata.outputs.dependency-names, 'appleboy/')
+          steps.metadata.outputs.package-ecosystem != 'github_actions'
         run: gh pr merge --auto --merge "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}

@@ -7,6 +7,7 @@ const VALID = {
   SITE_ENV: "production",
   DIRECTUS_INTERNAL_URL: "http://acme_directus:8055",
   DIRECTUS_PUBLIC_URL: "https://cms.example.cz",
+  DIRECTUS_READ_TOKEN: "r".repeat(32),
   REVALIDATION_SECRET: "a".repeat(32),
 };
 
@@ -31,6 +32,7 @@ describe("parseEnv", () => {
     ["neznámé prostředí", { SITE_ENV: "dev" }, "SITE_ENV"],
     ["URL bez http(s)", { DIRECTUS_PUBLIC_URL: "ftp://cms.example.cz" }, "DIRECTUS_PUBLIC_URL"],
     ["krátký secret", { REVALIDATION_SECRET: "short" }, "REVALIDATION_SECRET"],
+    ["krátký token Directusu", { DIRECTUS_READ_TOKEN: "short" }, "DIRECTUS_READ_TOKEN"],
     ["špatné GTM ID", { GTM_ID: "UA-123" }, "GTM_ID"],
   ])("odmítne %s", (_case, override, field) => {
     expect(() => parseEnv({ ...VALID, ...override })).toThrow(field);
