@@ -12,5 +12,12 @@
     "icon": "travel_explore",
     "name": "Web – čtení",
     "parent": null
+  },
+  {
+    "_syncId": "_sync_editor_role",
+    "description": "Klient – úpravy obsahu webu (stránky, menu, články, soubory). Bez nastavení Directusu a schématu.",
+    "icon": "edit_note",
+    "name": "Editor",
+    "parent": null
   }
 ]

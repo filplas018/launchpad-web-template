@@ -90,3 +90,43 @@ test.describe("Directus bez tokenu (veřejná role)", () => {
     }
   });
 });
+
+test.describe("Directus – role a tokeny", () => {
+  const admin = () => ({ Authorization: `Bearer ${adminToken()}` });
+
+  test("token nasazení drží servisní uživatel bez e-mailu, ne lidský admin", async ({ request }) => {
+    const response = await request.get(`${CMS_URL}/users/me?fields=email,first_name`, { headers: admin() });
+    const { data } = (await response.json()) as { data: { email: string | null; first_name: string } };
+
+    expect(data).toEqual({ email: null, first_name: "Nasazení" });
+  });
+
+  test("Editor upraví obsah, ale ne nastavení, role ani uživatele", async ({ request }) => {
+    const roles = await request.get(`${CMS_URL}/roles?filter[name][_in]=Editor,Administrator&fields=id,name`, {
+      headers: admin(),
+    });
+    const { data: roleList } = (await roles.json()) as { data: { id: string; name: string }[] };
+    const roleId = (name: string) => roleList.find((role) => role.name === name)?.id;
+    const token = `e2e-editor-${Date.now()}-0123456789abcdef`;
+    const created = await request.post(`${CMS_URL}/users?fields=id`, {
+      headers: admin(),
+      data: { first_name: "E2E", last_name: "Editor", role: roleId("Editor"), token, status: "active" },
+    });
+    const { data: user } = (await created.json()) as { data: { id: string } };
+    const editor = { Authorization: `Bearer ${token}` };
+    try {
+      const pages = await request.get(`${CMS_URL}/items/pages?fields=id,title&limit=1`, { headers: editor });
+      const { data: pageList } = (await pages.json()) as { data: [{ id: number; title: string }] };
+      const [page] = pageList;
+      const save = await request.patch(`${CMS_URL}/items/pages/${page.id}`, { headers: editor, data: { title: page.title } });
+      expect(save.status()).toBe(200);
+
+      expect((await request.patch(`${CMS_URL}/settings`, { headers: editor, data: { project_name: "X" } })).status()).toBe(403);
+      expect((await request.post(`${CMS_URL}/users`, { headers: editor, data: { first_name: "X" } })).status()).toBe(403);
+      expect((await request.patch(`${CMS_URL}/roles/${roleId("Editor")}`, { headers: editor, data: { name: "X" } })).status()).toBe(403);
+      expect((await request.patch(`${CMS_URL}/users/me`, { headers: editor, data: { role: roleId("Administrator") } })).status()).toBe(403);
+    } finally {
+      await request.delete(`${CMS_URL}/users/${user.id}`, { headers: admin() });
+    }
+  });
+});

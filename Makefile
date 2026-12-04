@@ -18,12 +18,14 @@ help: ## Tento přehled
 	@echo "Chybí .env – vytvořte ho: cp .env.example .env (a upravte hesla)" >&2
 	@exit 1
 
-.PHONY: proxy-net
-proxy-net:
-	@docker network inspect proxy-net > /dev/null 2>&1 || docker network create proxy-net
+# Síť projektu <slug>_edge (docker-compose.yml); lokální Caddy z forpsi-proxy se k ní připojí
+# (README – Rychlý start)
+.PHONY: edge-net
+edge-net: .env
+	@docker network inspect $(call env,PROJECT_SLUG)_edge > /dev/null 2>&1 || docker network create $(call env,PROJECT_SLUG)_edge
 
 .PHONY: up
-up: .env proxy-net ## Lokální prostředí: build, start, stav Directusu z cms/, výchozí obsah
+up: .env edge-net ## Lokální prostředí: build, start, stav Directusu z cms/, výchozí obsah
 	$(COMPOSE) up -d --build --wait --wait-timeout 300
 # >>> backend
 	$(MAKE) migrate
@@ -57,11 +59,11 @@ test-backend: ## Backend: ruff, mypy, pytest s coverage, test migrací (dočasn�
 # <<< backend
 
 .PHONY: test-frontend
-test-frontend: proxy-net ## Frontend: lint, typecheck, Vitest s coverage (v kontejneru frontendu)
+test-frontend: edge-net ## Frontend: lint, typecheck, Vitest s coverage (v kontejneru frontendu)
 	$(COMPOSE) run --rm --no-deps --build frontend sh -c "npm run lint && npm run typecheck && npm test"
 
 .PHONY: e2e
-e2e: proxy-net ## E2E Playwright proti produkčním image za Caddy (docker-compose.e2e.yml)
+e2e: edge-net ## E2E Playwright proti produkčním image za Caddy (docker-compose.e2e.yml)
 	sh scripts/e2e.sh
 
 .PHONY: types
@@ -70,14 +72,14 @@ types: types-cms ## Přegenerování TypeScript typů (frontend/src/generated/)
 types: types-api
 
 .PHONY: types-api
-types-api: proxy-net
+types-api: edge-net
 	$(COMPOSE) run --rm --no-deps -T backend python -m app.openapi_export > backend/openapi.json.tmp
 	mv backend/openapi.json.tmp backend/openapi.json
 	$(COMPOSE) run --rm --no-deps frontend npm run types:api
 # <<< backend
 
 .PHONY: types-cms
-types-cms: proxy-net ## (vyžaduje běžící Directus – make up)
+types-cms: edge-net ## (vyžaduje běžící Directus – make up)
 	$(COMPOSE) run --rm --no-deps \
 		-e DIRECTUS_URL=http://$(call env,PROJECT_SLUG)_directus:8055 \
 		-e DIRECTUS_TOKEN=$(call env,DIRECTUS_ADMIN_TOKEN) \
@@ -99,8 +101,9 @@ cms-pull: ## Stav Directusu (schéma, role, oprávnění, Flows) → cms/directu
 	$(COMPOSE) exec -T directus directus-sync pull
 
 .PHONY: cms-push
-cms-push: ## cms/directus-config → lokální Directus (+ token uživatele „Web – čtení“)
+cms-push: ## cms/directus-config → lokální Directus (+ tokeny servisních uživatelů)
 	$(COMPOSE) exec -T directus directus-sync push
+	$(COMPOSE) exec -T directus node /directus/access/deploy-token.mjs
 	$(COMPOSE) exec -T directus node /directus/access/web-reader.mjs
 
 .PHONY: cms-seed

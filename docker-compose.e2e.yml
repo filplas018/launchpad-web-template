@@ -44,7 +44,7 @@ services:
       MP_SMTP_AUTH_ACCEPT_ANY: "true"
       MP_SMTP_AUTH_ALLOW_INSECURE: "true"
     networks:
-      - proxy-net
+      - edge
       - data
 
   caddy:
@@ -56,4 +56,4 @@ services:
     ports:
       - "127.0.0.1:8443:8443"
     networks:
-      - proxy-net
+      - edge

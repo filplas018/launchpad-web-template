@@ -10,7 +10,7 @@ const TIMEOUT_MS = 3000;
 
 const locationSchema = z.object({ data: z.object({ email: z.email() }) });
 
-/** Directus uvnitř proxy-net (DIRECTUS_INTERNAL_URL) a token uživatele „Web – čtení“. */
+/** Directus v síti projektu (DIRECTUS_INTERNAL_URL) a token uživatele „Web – čtení“. */
 export type DirectusAccess = { url: string; token: string };
 
 export async function resolveRecipient(

@@ -61,5 +61,5 @@ services:
       MP_SMTP_AUTH_ACCEPT_ANY: "true"
       MP_SMTP_AUTH_ALLOW_INSECURE: "true"
     networks:
-      - proxy-net
+      - edge
       - data

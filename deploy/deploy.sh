@@ -120,6 +120,10 @@ else
   echo "Databáze zatím neběží (první nasazení) – není co zálohovat, přeskakuji."
 fi
 
+# Síť projektu pro Caddy (docker-compose.yml, external) – při prvním nasazení ještě neexistuje.
+# Caddy z forpsi-proxy se k ní připojuje ve svém docker-compose.yml.
+docker network inspect "${SLUG}_edge" > /dev/null 2>&1 || docker network create "${SLUG}_edge" > /dev/null
+
 step "Databáze ($DATA_SERVICES)"
 if ! $COMPOSE up -d $WAIT $DATA_SERVICES; then
   error "Databázové služby ($DATA_SERVICES) nenastartovaly (výpis výše)."
@@ -153,7 +157,12 @@ if ! $COMPOSE exec -T directus directus-sync push; then
   error "directus-sync push selhal (výpis výše) – schéma nebo konfigurace Directusu může být aplikovaná jen částečně."
   exit 1
 fi
-# Token, kterým frontend a backend čtou obsah (veřejná role vidí jen obrázky)
+# Token nasazení patří servisnímu uživateli, ne adminovi (zablokování admina nerozbije nasazení)
+if ! $COMPOSE exec -T directus node /directus/access/deploy-token.mjs; then
+  error "Přesun tokenu nasazení na servisního uživatele selhal (výpis výše)."
+  exit 1
+fi
+# Token, kterým frontend a backend čtou obsah (veřejná role vidí jen obrázky a videa)
 if ! $COMPOSE exec -T directus node /directus/access/web-reader.mjs; then
   error "Nastavení uživatele „Web – čtení“ selhalo (výpis výše) – web nemusí načíst obsah z Directusu."
   exit 1

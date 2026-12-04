@@ -44,7 +44,8 @@ trap 'exit 130' INT TERM
 
 # Zbytky po předchozím přerušeném běhu (data začínají vždy načisto)
 $COMPOSE down --volumes --remove-orphans > /dev/null 2>&1 || true
-docker network inspect proxy-net > /dev/null 2>&1 || docker network create proxy-net > /dev/null
+EDGE="$(env_value PROJECT_SLUG)_edge"
+docker network inspect "$EDGE" > /dev/null 2>&1 || docker network create "$EDGE" > /dev/null
 
 echo "==> Caddyfile (deploy/Caddyfile.snippet z $ENV_FILE)"
 mkdir -p .rendered
@@ -64,6 +65,7 @@ $COMPOSE run --rm --no-deps -T backend alembic upgrade head
 # <<< backend
 $COMPOSE up -d $WAIT directus
 $COMPOSE exec -T directus directus-sync push
+$COMPOSE exec -T directus node /directus/access/deploy-token.mjs
 $COMPOSE exec -T directus node /directus/access/web-reader.mjs
 $COMPOSE exec -T directus node /directus/seed/seed.mjs
 

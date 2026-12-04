@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     mail_from: EmailStr
     mail_from_name: str = "Web"
 
-    # Directus uvnitř proxy-net (http://<slug>_directus:8055) – odtud se čte příjemce formuláře
+    # Directus v síti projektu (http://<slug>_directus:8055) – odtud se čte příjemce formuláře
     directus_internal_url: AnyHttpUrl
     # Token uživatele „Web – čtení“ (cms/access/web-reader.mjs) – veřejná role vidí jen obrázky
     # a videa
