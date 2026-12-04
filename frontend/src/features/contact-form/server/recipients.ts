@@ -10,11 +10,18 @@ const TIMEOUT_MS = 3000;
 
 const locationSchema = z.object({ data: z.object({ email: z.email() }) });
 
-export async function resolveRecipient(directusUrl: string, locationId: number | null, fallback: string): Promise<string> {
+/** Directus uvnitř proxy-net (DIRECTUS_INTERNAL_URL) a token uživatele „Web – čtení“. */
+export type DirectusAccess = { url: string; token: string };
+
+export async function resolveRecipient(
+  directus: DirectusAccess,
+  locationId: number | null,
+  fallback: string,
+): Promise<string> {
   if (locationId === null) {
     return fallback;
   }
-  const result = await fetchEmail(directusUrl, locationId);
+  const result = await fetchEmail(directus, locationId);
   if (result.email) {
     return result.email;
   }
@@ -23,11 +30,12 @@ export async function resolveRecipient(directusUrl: string, locationId: number |
   return fallback;
 }
 
-async function fetchEmail(directusUrl: string, locationId: number): Promise<{ email?: string; failure?: string }> {
-  // Veřejný přístup bez tokenu: Directus vrátí jen publikované provozovny (ostatní 403)
+async function fetchEmail(directus: DirectusAccess, locationId: number): Promise<{ email?: string; failure?: string }> {
+  // Role „Web – čtení“ vidí jen publikované provozovny (ostatní 403)
   let response: Response;
   try {
-    response = await fetch(`${directusUrl}/items/locations/${locationId}?fields=email`, {
+    response = await fetch(`${directus.url}/items/locations/${locationId}?fields=email`, {
+      headers: { Authorization: `Bearer ${directus.token}` },
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

@@ -43,6 +43,8 @@ services:
       - ./cms/directus-config:/directus/sync/directus-config
       # Výchozí obsah webu (make cms-seed)
       - ./cms/seed:/directus/seed:ro
+      # Uživatel „Web – čtení“ (make cms-push)
+      - ./cms/access:/directus/access:ro
 
   # Lokálně jen na vyžádání (bez R2 nemá kam zálohovat): docker compose --profile backup up -d backup
   backup:

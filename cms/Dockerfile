@@ -27,5 +27,7 @@ COPY --chown=node:node directus-sync.config.cjs /directus/sync/
 COPY --chown=node:node directus-config /directus/sync/directus-config
 # Výchozí obsah a fotky pro prázdný Directus (make cms-seed, deploy.sh) – zapíše se jen jednou
 COPY --chown=node:node seed /directus/seed
+# Uživatel „Web – čtení“ s tokenem DIRECTUS_READ_TOKEN (make cms-push, deploy.sh – po každém pushi)
+COPY --chown=node:node access /directus/access
 
 USER node

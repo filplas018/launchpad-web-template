@@ -4,7 +4,7 @@ import { type ContactResponse, contactSchema } from "../schema";
 import type { FormsConfig } from "./config";
 import type { EmailMessage, EmailSender } from "./email";
 import { clientIp, type RateLimiter } from "./rate-limit";
-import { resolveRecipient } from "./recipients";
+import { type DirectusAccess, resolveRecipient } from "./recipients";
 import { verifyTurnstile } from "./turnstile";
 
 // Kontaktní formulář v projektu bez backendu (route src/app/api/forms/contact): rate limit →
@@ -39,8 +39,8 @@ type ContactForm = z.output<typeof contactRequestSchema>;
 export type ContactDeps = {
   config: FormsConfig;
   rateLimiter: RateLimiter;
-  /** Directus uvnitř proxy-net (DIRECTUS_INTERNAL_URL) – odtud se čte e-mail provozovny. */
-  directusUrl: string;
+  /** Directus uvnitř proxy-net a jeho token jen pro čtení – odtud se čte e-mail provozovny. */
+  directus: DirectusAccess;
   sendEmail: EmailSender;
   /** Sentry – výpadek Turnstile nebo e-mailu. */
   reportError: (error: unknown) => void;
@@ -98,7 +98,7 @@ export async function handleContact(request: Request, deps: ContactDeps): Promis
     }
   }
 
-  const recipient = await resolveRecipient(deps.directusUrl, form.location_id, deps.config.CONTACT_EMAIL_TO);
+  const recipient = await resolveRecipient(deps.directus, form.location_id, deps.config.CONTACT_EMAIL_TO);
   try {
     await deps.sendEmail(buildNotification(form, recipient));
   } catch (error) {

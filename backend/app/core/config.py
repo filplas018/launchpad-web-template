@@ -49,6 +49,9 @@ class Settings(BaseSettings):
 
     # Directus uvnitř proxy-net (http://<slug>_directus:8055) – odtud se čte příjemce formuláře
     directus_internal_url: AnyHttpUrl
+    # Token uživatele „Web – čtení“ (cms/access/web-reader.mjs) – veřejná role vidí jen obrázky
+    # a videa
+    directus_read_token: SecretStr = Field(min_length=32)
     # Záložní příjemce formulářů: blok formuláře bez místa, nedostupný Directus nebo místo
     # bez platného e-mailu
     contact_email_to: EmailStr

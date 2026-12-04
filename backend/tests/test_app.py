@@ -46,6 +46,7 @@ def app_env(
         "MAIL_FROM": "web@example.cz",
         # Nedostupný Directus → příjemce ze zálohy v prostředí
         "DIRECTUS_INTERNAL_URL": f"http://127.0.0.1:{free_port()}",
+        "DIRECTUS_READ_TOKEN": "test-directus-read-token-0123456789abcdef",
         "CONTACT_EMAIL_TO": "info@example.cz",
     }
     for name, value in env.items():
@@ -78,6 +79,21 @@ async def test_lifespan_wires_real_services(
     assert (contact.status_code, contact.json()) == (200, {"status": "ok"})
     [envelope] = smtp_server.inbox.envelopes
     assert envelope.rcpt_tos == ["info@example.cz"]
+
+
+@pytest.mark.parametrize(
+    ("environment", "status"), [("production", 404), ("staging", 200), ("local", 200)]
+)
+async def test_api_docs_only_outside_production(
+    app_env: pytest.MonkeyPatch, environment: str, status: int
+) -> None:
+    app_env.setenv("ENVIRONMENT", environment)
+
+    async for client in running_app_client():
+        docs = await client.get("/api/docs")
+        schema = await client.get("/api/openapi.json")
+
+    assert (docs.status_code, schema.status_code) == (status, status)
 
 
 class CapturingTransport(Transport):

@@ -36,7 +36,7 @@ function deps(overrides: Partial<ContactDeps> = {}): ContactDeps {
   return {
     config: CONFIG,
     rateLimiter: new RateLimiter(5, 60_000),
-    directusUrl: "http://acme_directus:8055",
+    directus: { url: "http://acme_directus:8055", token: "t".repeat(32) },
     sendEmail: vi.fn(async () => {}),
     reportError: vi.fn(),
     ...overrides,
@@ -65,7 +65,7 @@ describe("handleContact", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: "ok" });
     expect(verifyTurnstile).toHaveBeenCalledExactlyOnceWith("turnstile-secret", "token", "203.0.113.7");
-    expect(resolveRecipient).toHaveBeenCalledExactlyOnceWith("http://acme_directus:8055", 7, "info@example.cz");
+    expect(resolveRecipient).toHaveBeenCalledExactlyOnceWith(d.directus, 7, "info@example.cz");
     expect(d.sendEmail).toHaveBeenCalledExactlyOnceWith(buildNotification({ ...FORM }, "praha@example.cz"));
   });
 
@@ -76,7 +76,7 @@ describe("handleContact", () => {
 
     expect(response.status).toBe(200);
     expect(verifyTurnstile).not.toHaveBeenCalled();
-    expect(resolveRecipient).toHaveBeenCalledWith(expect.any(String), null, "info@example.cz");
+    expect(resolveRecipient).toHaveBeenCalledWith(d.directus, null, "info@example.cz");
   });
 
   it("bez IP v hlavičce neposílá Cloudflare IP", async () => {

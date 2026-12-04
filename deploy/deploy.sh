@@ -67,7 +67,7 @@ fi
 missing=""
 required="PROJECT_SLUG SITE_DOMAIN SITE_ENV DB_HOST_PORT IMAGE_REGISTRY IMAGE_TAG
   POSTGRES_USER POSTGRES_PASSWORD DIRECTUS_DB_PASSWORD
-  DIRECTUS_SECRET ADMIN_EMAIL ADMIN_PASSWORD DIRECTUS_ADMIN_TOKEN REVALIDATION_SECRET
+  DIRECTUS_SECRET ADMIN_EMAIL ADMIN_PASSWORD DIRECTUS_ADMIN_TOKEN DIRECTUS_READ_TOKEN REVALIDATION_SECRET
   CONTACT_EMAIL_TO MAIL_FROM MAIL_FROM_NAME BREVO_API_KEY"
 # >>> backend
 required="$required APP_DB_PASSWORD RATE_LIMIT_SECRET"
@@ -151,6 +151,11 @@ if ! $COMPOSE exec -T directus directus-sync diff; then
 fi
 if ! $COMPOSE exec -T directus directus-sync push; then
   error "directus-sync push selhal (výpis výše) – schéma nebo konfigurace Directusu může být aplikovaná jen částečně."
+  exit 1
+fi
+# Token, kterým frontend a backend čtou obsah (veřejná role vidí jen obrázky)
+if ! $COMPOSE exec -T directus node /directus/access/web-reader.mjs; then
+  error "Nastavení uživatele „Web – čtení“ selhalo (výpis výše) – web nemusí načíst obsah z Directusu."
   exit 1
 fi
 

@@ -26,9 +26,14 @@ class _LocationResponse(BaseModel):
 
 
 class RecipientResolver:
-    def __init__(self, client: httpx.AsyncClient, directus_url: str, fallback: str) -> None:
+    def __init__(
+        self, client: httpx.AsyncClient, directus_url: str, read_token: str, fallback: str
+    ) -> None:
         self.client = client
         self.locations_url = f"{directus_url.rstrip('/')}/items/locations"
+        # Token uživatele „Web – čtení“ (cms/access/web-reader.mjs); veřejná role vidí jen
+        # obrázky a videa
+        self.headers = {"Authorization": f"Bearer {read_token}"}
         self.fallback = fallback
 
     async def resolve(self, location_id: int | None) -> str:
@@ -41,11 +46,12 @@ class RecipientResolver:
         return email
 
     async def _fetch_email(self, location_id: int) -> tuple[str | None, str]:
-        # Veřejný přístup bez tokenu: Directus vrátí jen publikovaná místa (ostatní 403)
+        # Role „Web – čtení“ vidí jen publikovaná místa (ostatní 403)
         try:
             response = await self.client.get(
                 f"{self.locations_url}/{location_id}",
                 params={"fields": "email"},
+                headers=self.headers,
                 timeout=DIRECTUS_TIMEOUT_SECONDS,
             )
         except httpx.HTTPError as exc:

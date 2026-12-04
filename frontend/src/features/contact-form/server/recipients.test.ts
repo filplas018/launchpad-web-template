@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { resolveRecipient } from "./recipients";
 
-const DIRECTUS = "http://acme_directus:8055";
+const DIRECTUS = { url: "http://acme_directus:8055", token: "t".repeat(32) };
 const FALLBACK = "info@example.cz";
 
 function stubFetch(response: Response | Error) {
@@ -24,13 +24,13 @@ describe("resolveRecipient", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("vrátí e-mail provozovny z Directusu (bez cache)", async () => {
+  it("vrátí e-mail provozovny z Directusu tokenem jen pro čtení (bez cache)", async () => {
     const fetchMock = stubFetch(Response.json({ data: { email: "praha@example.cz" } }));
 
     await expect(resolveRecipient(DIRECTUS, 7, FALLBACK)).resolves.toBe("praha@example.cz");
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
-      `${DIRECTUS}/items/locations/7?fields=email`,
-      expect.objectContaining({ cache: "no-store" }),
+      `${DIRECTUS.url}/items/locations/7?fields=email`,
+      expect.objectContaining({ cache: "no-store", headers: { Authorization: `Bearer ${DIRECTUS.token}` } }),
     );
   });
 

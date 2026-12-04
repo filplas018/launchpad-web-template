@@ -20,16 +20,28 @@ jobs:
     # Jen v projektu ze šablony (proměnná repozitáře PROJECT_SLUG) – v repu šablony se přeskočí
     if: vars.PROJECT_SLUG != ''
     runs-on: ubuntu-latest
+    # Secrets serveru jsou jen v environment „production“ (jen větev main)
+    environment: production
     steps:
+      - name: Otisk klíče serveru
+        env:
+          SSH_HOST_FINGERPRINT: ${{ vars.SSH_HOST_FINGERPRINT }}
+        run: |
+          if [ -z "$SSH_HOST_FINGERPRINT" ]; then
+            echo "::error::V environment production chybí proměnná SSH_HOST_FINGERPRINT (README kap. 8)."
+            exit 1
+          fi
+
       # Postup a kontroly: deploy/backup-restore-check.sh, backup/backup-restore-check.sh
       - name: Čerstvá záloha a její zkušební obnova na serveru
-        uses: appleboy/ssh-action@v1.2.5
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:
           SLUG: ${{ vars.PROJECT_SLUG }}
         with:
           host: ${{ secrets.SERVER_IP }}
           username: deployer
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ vars.SSH_HOST_FINGERPRINT }}
           envs: SLUG
           # Záloha, stažení dumpu, obnova a výpis médií z R2 – výchozích 10 min nemusí stačit
           command_timeout: 30m

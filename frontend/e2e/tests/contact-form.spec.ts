@@ -1,6 +1,6 @@
 import { type APIRequestContext, expect, type Page, request, test } from "@playwright/test";
 
-import { CMS_URL, dismissCookieBanner } from "../env";
+import { adminToken, CMS_URL, dismissCookieBanner } from "../env";
 
 // Rate limit formuláře je 5 odeslání za minutu z jedné IP – tento soubor odesílá třikrát.
 // Stav 429 a směrování na e-mail provozovny pokrývají unit testy.
@@ -56,7 +56,12 @@ test.describe("formuláře", () => {
 
   for (const path of ["/sluzby", "/kontakt"]) {
     test(`${path}: odeslání jde přímo na /api/forms/contact s provozovnou z bloku Formulář`, async ({ page }) => {
-      const cms = await request.newContext({ baseURL: CMS_URL, ignoreHTTPSErrors: true });
+      // Veřejná role provozovny nečte (vidí jen obrázky) – ID se zjistí tokenem admina
+      const cms = await request.newContext({
+        baseURL: CMS_URL,
+        ignoreHTTPSErrors: true,
+        extraHTTPHeaders: { Authorization: `Bearer ${adminToken()}` },
+      });
       const hq = await locationId(cms, "Kancelář Praha");
       await cms.dispose();
       await openForm(page, path);

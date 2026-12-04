@@ -17,10 +17,11 @@ const rateLimiter = new RateLimiter(CONTACT_RATE_LIMIT, CONTACT_RATE_WINDOW_MS);
 
 export async function POST(request: Request): Promise<Response> {
   const config = getFormsConfig();
+  const env = getEnv();
   return handleContact(request, {
     config,
     rateLimiter,
-    directusUrl: getEnv().DIRECTUS_INTERNAL_URL,
+    directus: { url: env.DIRECTUS_INTERNAL_URL, token: env.DIRECTUS_READ_TOKEN },
     sendEmail: createEmailSender(config),
     reportError: (error) => Sentry.captureException(error),
   });

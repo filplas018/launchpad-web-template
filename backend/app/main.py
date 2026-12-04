@@ -20,11 +20,23 @@ from app.modules.forms.router import router as forms_router
 from app.modules.health.router import router as health_router
 
 
+def _hide_docs(app: FastAPI) -> None:
+    """Odebere dokumentaci API (/api/docs, /api/openapi.json) – na produkci by komukoli
+    ukazovala všechny endpointy. Routy vznikají v `create_app()` bez prostředí (export OpenAPI),
+    proto se odebírají až při startu."""
+    hidden = {app.docs_url, app.openapi_url, app.swagger_ui_oauth2_redirect_url}
+    app.router.routes[:] = [
+        route for route in app.router.routes if getattr(route, "path", None) not in hidden
+    ]
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     configure_logging(settings.environment)
     init_sentry(settings.sentry_dsn, settings.environment)
+    if settings.environment == "production":
+        _hide_docs(app)
     async with open_resources(settings) as resources:
         app.state.resources = resources
         purge = asyncio.create_task(run_purge_schedule(resources.sessionmaker))

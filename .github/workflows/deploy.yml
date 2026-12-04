@@ -5,9 +5,10 @@ name: Deploy
 # sha zůstávají v GHCR (build je z cache rychlý). Migrace se automaticky nevracejí – při nutnosti
 # obnova z dumpu před nasazením (backup/README.md).
 #
-# Předpoklady: secrets SERVER_IP, SSH_PRIVATE_KEY (stejné jako ostatní projekty), PRODUCTION_ENV
-# (obsah .env), proměnná repozitáře PROJECT_SLUG. Bez ní (repo šablony) poběží jen testy – build
-# a nasazení se přeskočí.
+# Předpoklady (make github-settings + README kap. 8): environment „production“, které smí použít jen
+# větev main, se secrets SERVER_IP, SSH_PRIVATE_KEY (vlastní klíč projektu), PRODUCTION_ENV (obsah
+# .env) a proměnnou SSH_HOST_FINGERPRINT (otisk klíče serveru); proměnná repozitáře PROJECT_SLUG.
+# Bez ní (repo šablony) poběží jen testy – build a nasazení se přeskočí.
 on:
   push:
     branches:
@@ -30,6 +31,8 @@ permissions:
 jobs:
   tests:
     uses: ./.github/workflows/tests.yml
+    with:
+      ref: ${{ inputs.ref }}
 
   build:
     needs: tests
@@ -47,14 +50,18 @@ jobs:
     if: vars.PROJECT_SLUG != ''
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Secrets serveru jsou jen v environment „production“ (jen větev main) – workflow z jiné větve
+    # se k nim nedostane
+    environment: production
     permissions:
       contents: read
       packages: read
     env:
       PROJECT_SLUG: ${{ vars.PROJECT_SLUG }}
+      SSH_HOST_FINGERPRINT: ${{ vars.SSH_HOST_FINGERPRINT }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.sha }}
 
@@ -64,27 +71,34 @@ jobs:
           case "$PROJECT_SLUG" in
             '' | *[!a-z0-9]*) echo "::error::Proměnná repozitáře PROJECT_SLUG chybí nebo neobsahuje jen [a-z0-9]."; exit 1 ;;
           esac
+          if [ -z "$SSH_HOST_FINGERPRINT" ]; then
+            echo "::error::V environment production chybí proměnná SSH_HOST_FINGERPRINT (otisk klíče serveru, README kap. 8)."
+            exit 1
+          fi
           echo "registry=ghcr.io/$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
           echo "tag=sha-$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       # Do čisté přípravné složky (rm: true) – do projektu soubory přenese až rsync --delete níže.
       # Na serveru není git checkout ani zdrojáky, jen kompozice a skripty.
       - name: Kopírování souborů na server (SCP)
-        uses: appleboy/scp-action@v1.0.0
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
           host: ${{ secrets.SERVER_IP }}
           username: deployer
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          # Připojení jen k serveru s tímto klíčem – podvržený server by dostal secrets z PRODUCTION_ENV
+          fingerprint: ${{ env.SSH_HOST_FINGERPRINT }}
           source: "docker-compose.yml,docker-compose.prod.yml,deploy/,postgres/"
           target: /home/deployer/${{ env.PROJECT_SLUG }}_release
           rm: true
 
       - name: Nasazení (SSH)
-        uses: appleboy/ssh-action@v1.2.5
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{ secrets.SERVER_IP }}
           username: deployer
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ env.SSH_HOST_FINGERPRINT }}
           # Záloha, stažení image, migrace, start Directusu – výchozích 10 min nemusí stačit
           command_timeout: 30m
           script: |

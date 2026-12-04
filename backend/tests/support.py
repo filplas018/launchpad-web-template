@@ -23,6 +23,8 @@ RATE_LIMIT_SECRET = "test-rate-limit-secret-0123456789abcdef"
 CONTACT_EMAIL_TO = "info@example.cz"
 # Příjemci nastavení v Directusu (kolekce locations, klíč = ID místa) – mají přednost před zálohou
 DIRECTUS_URL = "http://directus.test:8055"
+# Token uživatele „Web – čtení“ – DirectusStub bez něj odpovídá 403 jako veřejná role
+DIRECTUS_READ_TOKEN = "test-directus-read-token-0123456789abcdef"
 HQ_LOCATION_ID = 1
 BRANCH_LOCATION_ID = 2
 CMS_HQ_EMAIL = "sidlo@example.cz"
@@ -52,7 +54,7 @@ class RecordingEmailSender:
 class DirectusStub:
     """Testovací Directus (MockTransport): `/items/locations/<id>` vrací e-mail místa.
 
-    Neznámé ID odpovídá jako veřejný přístup Directusu k neexistující položce – 403.
+    Bez tokenu `DIRECTUS_READ_TOKEN` a u neznámého ID odpovídá 403 jako Directus.
     """
 
     emails: dict[int, str | None] = field(default_factory=lambda: dict(CMS_EMAILS))
@@ -60,6 +62,8 @@ class DirectusStub:
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
+        if request.headers.get("authorization") != f"Bearer {DIRECTUS_READ_TOKEN}":
+            return httpx.Response(403, json={"errors": [{"message": "Forbidden"}]})
         prefix, _, location_id = request.url.path.rpartition("/")
         if prefix != "/items/locations" or not location_id.isdigit():
             return httpx.Response(404, json={"errors": [{"message": "Route doesn't exist."}]})
@@ -131,6 +135,7 @@ def make_settings(**overrides: object) -> Settings:
         "mail_from": "web@example.cz",
         "mail_from_name": "Web",
         "directus_internal_url": DIRECTUS_URL,
+        "directus_read_token": DIRECTUS_READ_TOKEN,
         "contact_email_to": CONTACT_EMAIL_TO,
     }
     values.update(overrides)

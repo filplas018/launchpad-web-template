@@ -14,6 +14,7 @@ from tests.support import (
     CMS_EMAILS,
     CMS_HQ_EMAIL,
     CONTACT_EMAIL_TO,
+    DIRECTUS_READ_TOKEN,
     DIRECTUS_URL,
     HQ_LOCATION_ID,
     DirectusStub,
@@ -39,6 +40,7 @@ def make_service(
         recipients=RecipientResolver(
             client=(directus or DirectusStub()).client(),
             directus_url=DIRECTUS_URL,
+            read_token=DIRECTUS_READ_TOKEN,
             fallback=CONTACT_EMAIL_TO,
         ),
     )

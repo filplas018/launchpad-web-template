@@ -9,6 +9,7 @@ from tests.support import (
     BRANCH_LOCATION_ID,
     CMS_EMAILS,
     CONTACT_EMAIL_TO,
+    DIRECTUS_READ_TOKEN,
     DIRECTUS_URL,
     HQ_LOCATION_ID,
     DirectusStub,
@@ -19,7 +20,7 @@ def make_resolver(
     handler: Callable[[httpx.Request], httpx.Response], directus_url: str = DIRECTUS_URL
 ) -> RecipientResolver:
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
-    return RecipientResolver(client, directus_url, CONTACT_EMAIL_TO)
+    return RecipientResolver(client, directus_url, DIRECTUS_READ_TOKEN, CONTACT_EMAIL_TO)
 
 
 @pytest.mark.parametrize("location_id", [HQ_LOCATION_ID, BRANCH_LOCATION_ID])
@@ -35,8 +36,7 @@ async def test_recipient_comes_from_directus_location(location_id: int) -> None:
     assert request.method == "GET"
     assert request.url.copy_with(query=None) == f"{DIRECTUS_URL}/items/locations/{location_id}"
     assert dict(request.url.params) == {"fields": "email"}
-    # Veřejné čtení – backend Directusu žádný token neposílá
-    assert "authorization" not in request.headers
+    assert request.headers["authorization"] == f"Bearer {DIRECTUS_READ_TOKEN}"
     assert request.extensions["timeout"]["read"] == DIRECTUS_TIMEOUT_SECONDS
 
 
