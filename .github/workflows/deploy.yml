@@ -78,6 +78,20 @@ jobs:
           echo "registry=ghcr.io/$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
           echo "tag=sha-$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      # Tajné údaje jdou na server jako soubory (SCP), ne v textu skriptu – ten je na serveru během
+      # nasazení vidět v seznamu procesů (/proc/<pid>/cmdline). Runner je jednorázový stroj.
+      - name: Soubory s tajnými údaji
+        env:
+          PRODUCTION_ENV: ${{ secrets.PRODUCTION_ENV }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY: ${{ steps.params.outputs.registry }}
+          TAG: ${{ steps.params.outputs.tag }}
+        run: |
+          umask 077
+          mkdir release-secrets
+          printf '%s\n\nIMAGE_REGISTRY=%s\nIMAGE_TAG=%s\n' "$PRODUCTION_ENV" "$REGISTRY" "$TAG" > release-secrets/env
+          printf '%s' "$GHCR_TOKEN" > release-secrets/ghcr-token
+
       # Do čisté přípravné složky (rm: true) – do projektu soubory přenese až rsync --delete níže.
       # Na serveru není git checkout ani zdrojáky, jen kompozice a skripty.
       - name: Kopírování souborů na server (SCP)
@@ -88,7 +102,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           # Připojení jen k serveru s tímto klíčem – podvržený server by dostal secrets z PRODUCTION_ENV
           fingerprint: ${{ env.SSH_HOST_FINGERPRINT }}
-          source: "docker-compose.yml,docker-compose.prod.yml,deploy/,postgres/"
+          source: "docker-compose.yml,docker-compose.prod.yml,deploy/,postgres/,release-secrets/"
           target: /home/deployer/${{ env.PROJECT_SLUG }}_release
           rm: true
 
@@ -107,14 +121,13 @@ jobs:
             mkdir -p "/home/deployer/$SLUG"
             cd "/home/deployer/$SLUG"
 
+            RELEASE="/home/deployer/${SLUG}_release"
             # Soubory přesně podle repozitáře (smazané zmizí i tady); .env zůstává a přepíše se níže
-            rsync -a --delete --exclude=/.env "/home/deployer/${SLUG}_release/" ./
+            rsync -a --delete --exclude=/.env --exclude=/release-secrets "$RELEASE/" ./
 
             umask 077
-            cat << 'EOF' > .env
-            ${{ secrets.PRODUCTION_ENV }}
-            EOF
-            printf '\nIMAGE_REGISTRY=%s\nIMAGE_TAG=%s\n' '${{ steps.params.outputs.registry }}' '${{ steps.params.outputs.tag }}' >> .env
+            trap 'rm -rf "$RELEASE/release-secrets"' EXIT
+            install -m 600 "$RELEASE/release-secrets/env" .env
             if ! grep -qx "PROJECT_SLUG=$SLUG" .env; then
               echo "::error::PROJECT_SLUG v PRODUCTION_ENV se liší od proměnné repozitáře PROJECT_SLUG ($SLUG)."
               exit 1
@@ -125,8 +138,9 @@ jobs:
             # přepsalo nebo jeho logout při skončení smazal (pull by pak selhal na unauthorized).
             DOCKER_CONFIG="$(mktemp -d)"
             export DOCKER_CONFIG
-            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
-            echo '${{ secrets.GITHUB_TOKEN }}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin
+            trap 'rm -rf "$DOCKER_CONFIG" "$RELEASE/release-secrets"' EXIT
+            docker login ghcr.io -u '${{ github.actor }}' --password-stdin < "$RELEASE/release-secrets/ghcr-token"
+            rm -rf "$RELEASE/release-secrets"
 
             # Pod zámkem sdíleným se všemi projekty na serveru (forpsi-proxy README)
             echo "Čekám na zámek nasazení (může běžet nasazení jiného projektu)..."

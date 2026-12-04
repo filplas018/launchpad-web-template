@@ -8,7 +8,7 @@ a fotky a určuje, kam chodí zprávy z formulářů.
 Weby běží na sdíleném serveru u Forpsi (8 vCPU, 16 GB RAM) za centrální Caddy proxy z repozitáře
 [`forpsi-proxy`](https://github.com/filplas018/forpsi-proxy) (soukromý repozitář), dnes vedle
 webů javim a coufal.
-Přebírají její konvence: sdílenou síť `proxy-net`, společný zámek nasazení
+Přebírají její konvence: vlastní síť projektu `<slug>_edge`, ke které se Caddy připojí, společný zámek nasazení
 `/tmp/forpsi-deploy.lock`, limity paměti kontejnerů a zálohy do Cloudflare R2 hlídané z GitHub
 Actions.
 
@@ -74,9 +74,10 @@ v repozitáři šablony job „Šablona – projekt bez backendu“ v `tests.yml
 Potřebuješ Docker s Compose v2, `make` a lokálně běžící
 [`forpsi-proxy`](https://github.com/filplas018/forpsi-proxy). V jejím repozitáři vytvoř
 `docker-compose.override.yml`, který místo produkčního `Caddyfile` připojí `Caddyfile.local`
-(postup je v jejím README), a spusť `docker network create proxy-net` (pokud síť chybí)
-a `docker compose up -d`. Caddy pak poslouchá na portech 80/443. Lokálně může běžet jen jedna
-proxy, `hetzner-proxy` zabírá stejné porty i síť.
+a Caddy připojí k síti projektu `<slug>_edge` (postup je v jejím README), a spusť
+`docker compose up -d`. Síť `<slug>_edge` založí `make up`, takže `make up` spusť dřív než proxy.
+Caddy pak poslouchá na portech 80/443. Lokálně může běžet jen jedna proxy, `hetzner-proxy` zabírá
+stejné porty.
 
 ```sh
 cp .env.example .env    # PROJECT_SLUG, SITE_DOMAIN=<slug>.localhost, hesla (openssl rand -hex 32)
@@ -105,7 +106,7 @@ lokálně neběží; když ho potřebuješ, spusť `docker compose --profile bac
 
 | Příkaz | Co dělá |
 |---|---|
-| `make up` / `make down` | start lokálního prostředí (vytvoří `proxy-net`, je-li potřeba, pak migrace, `cms-push`, `cms-seed`) / zastavení, data ve volumes zůstanou |
+| `make up` / `make down` | start lokálního prostředí (vytvoří síť `<slug>_edge`, je-li potřeba, pak migrace, `cms-push`, `cms-seed`) / zastavení, data ve volumes zůstanou |
 | `make logs` | logy všech služeb |
 | `make test` | všechny testy; `make test-frontend` (ESLint, tsc, Vitest s coverage), `make test-backend` (B: Ruff, mypy, pytest s coverage, test migrací) |
 | `make e2e` | Playwright proti produkčním image za Caddy (`scripts/e2e.sh`) |
@@ -228,16 +229,17 @@ Komponenty jsou v `frontend/src/features/page-builder/blocks/`.
 
 ## 0. Napojení na forpsi-proxy
 
-Caddy z `forpsi-proxy` směruje provoz na kontejnery podle jejich **DNS jména v síti `proxy-net`**.
-Tuto síť sdílejí všechny projekty na serveru.
+Caddy z `forpsi-proxy` směruje provoz na kontejnery podle jejich **DNS jména v síti projektu
+`<slug>_edge`**. Každý projekt má vlastní síť a Caddy je připojený ke všem (`forpsi-proxy`
+`docker-compose.yml`); projekty mezi sebou žádnou síť nesdílejí.
 
 - **`PROJECT_SLUG`** (např. `acme`, jen `[a-z0-9]`, unikátní na serveru) je identita projektu:
   - `docker-compose.yml` má `name: ${PROJECT_SLUG}` a každá služba
     `container_name: ${PROJECT_SLUG}_<služba>` (`acme_frontend`, `acme_directus`, …).
   - **Adresy mezi kontejnery vždy používají `container_name`, nikdy název služby.** Compose
-    registruje název služby jako alias v každé síti služby. Dva weby ze šablony mají stejné názvy
-    služeb a oba jsou v `proxy-net`, takže by Docker DNS kontejnery se stejným aliasem střídal
-    a požadavky by padaly do cizího projektu (ověřeno na Dockeru 29).
+    registruje název služby jako alias v každé síti služby. Caddy je ve všech sítích projektů
+    a dva weby ze šablony mají stejné názvy služeb, takže by v něm Docker DNS kontejnery se stejným
+    aliasem střídal a požadavky by padaly do cizího projektu (ověřeno na Dockeru 29).
   - Volumes mají pevné názvy `${PROJECT_SLUG}_postgres_data` a `${PROJECT_SLUG}_uploads`, takže
     přežijí přesun nebo přejmenování složky projektu.
 - **Domény:**
@@ -259,11 +261,12 @@ Tuto síť sdílejí všechny projekty na serveru.
 ## 1. Síť, bezpečnost a formuláře
 
 - **Sítě v Compose:**
-  - `proxy-net` (externí, vytváří ji `forpsi-proxy`): jen služby, na které směruje Caddy.
+  - `edge` (`<slug>_edge`, externí, zakládá ji `make` / `deploy.sh` / `scripts/*.sh`): služby, na
+    které směruje Caddy, a jejich odchozí provoz. Kromě Caddy v ní nejsou kontejnery jiných projektů.
   - `data` (`internal: true`): privátní síť projektu bez přístupu ven, je v ní databáze a cache.
-  - `default`: odchozí provoz služeb mimo `proxy-net` a publikace portu Postgresu na loopback.
+  - `default`: odchozí provoz služeb mimo `edge` a publikace portu Postgresu na loopback.
 
-  | Služba | `proxy-net` | `data` | `default` | Proč |
+  | Služba | `edge` | `data` | `default` | Proč |
   |---|---|---|---|---|
   | `frontend` | ✔ | – | – | Caddy; SSR volá Directus (a backend), odchozí Brevo a Sentry |
   | `backend` (B) | ✔ | ✔ | – | Caddy (`/api`), Directus, Brevo, Sentry; most k DB a Redisu |
@@ -272,15 +275,16 @@ Tuto síť sdílejí všechny projekty na serveru.
   | `redis` (B) | – | ✔ | – | jen rate limit, bez portů |
   | `backup` | – | ✔ | ✔ | DB a odchozí spojení do R2 |
   | `mailpit` (lokál, E2E) | ✔ | ✔ | – | UI přes Caddy, e-maily z backendu (SMTP) nebo frontendu (HTTP API) |
+  | `caddy` (jen E2E) | ✔ | – | – | stejné směrování jako produkce |
 
 - **Postgres** publikuje port jen na loopback serveru (`127.0.0.1:${DB_HOST_PORT}:5432`). Z internetu
   je nedostupný a připojuje se přes SSH tunel v DBeaveru nebo pgAdminu: SSH `deployer@<server>`,
   DB host `127.0.0.1`, port `DB_HOST_PORT`. `DB_HOST_PORT` je unikátní na serveru (javim má 5436,
   coufal 5437). Postgres je i v síti `default`, protože kontejner jen v `internal` síti
   port publikovat nemůže (ověřeno na Dockeru 29).
-- **`proxy-net` sdílejí všechny projekty.** Kontejnery jiných projektů se dostanou na frontend,
-  backend i Directus přímo, mimo Caddy. Interní endpointy proto mají vlastní autentizaci
-  (revalidace přes Bearer secret).
+- **Projekty jsou od sebe oddělené sítí.** Kontejnery jiných projektů na serveru se na frontend,
+  backend ani Directus nedostanou a nemůžou jim podvrhnout `X-Forwarded-For`. Interní endpointy
+  mají přesto vlastní autentizaci (revalidace přes Bearer secret).
 - **Skutečná IP klienta:** Caddy nastavuje `X-Forwarded-For` a hodnotu od klienta zahazuje. Backend
   běží s `uvicorn --proxy-headers --forwarded-allow-ips="*"`, route Next.js bere poslední položku
   hlavičky. Pokud se před doménu zapne proxy Cloudflare, je potřeba `trusted_proxies` v globální
@@ -318,9 +322,16 @@ Tuto síť sdílejí všechny projekty na serveru.
   - Obrázky se transformují jen podle presetů `web-<šířka>` (`settings.json`,
     `frontend/src/lib/directus/image-presets.ts`), libovolné `?width=…` Directus odmítne – jinak by
     šlo každou kombinací parametrů vyrobit nový soubor na disku. Nejvýš 4 transformace najednou.
+  - Klienti mají roli **Editor** (policy „Editor – obsah webu“): obsah webu, soubory a vlastní
+    profil. Nastavení Directusu, schéma, uživatele, role a Flows mění jen Administrator.
+  - **Dvoufázové ověření je povinné** pro Administrator i Editor (`enforce_tfa`): kdo ho nemá,
+    nastaví si ho v administraci hned po přihlášení (aplikace typu Google Authenticator).
   - Hesla aspoň 12 znaků a účet se po 25 chybných přihlášeních pozastaví (`auth_login_attempts`).
     IP rate limiter Directusu je vypnutý: `directus-sync push` a seed běží uvnitř kontejneru z jedné
     IP a limiter by je odmítl.
+  - Statický token `DIRECTUS_ADMIN_TOKEN` (directus-sync, seed, E2E) patří servisnímu uživateli
+    „Nasazení“ bez e-mailu a hesla, ne lidskému adminovi. Přesouvá ho `cms/access/deploy-token.mjs`
+    po každém `directus-sync push`. Zablokování admina hádáním hesla tak nasazení nerozbije.
 - **Caddy** (`deploy/Caddyfile.snippet`): na web jen požadavky do 1 MB (větší = 413 dřív, než je
   načte aplikace) a bezpečnostní hlavičky HSTS, `X-Frame-Options: DENY`, `nosniff`,
   `Referrer-Policy`, `Permissions-Policy` a CSP s `frame-ancestors 'none'`. CSP neomezuje skripty,
@@ -336,7 +347,7 @@ Tuto síť sdílejí všechny projekty na serveru.
 - **Flow „Revalidace frontendu“** v Directusu reaguje na `items.create`, `items.update`
   a `items.delete` obsahových kolekcí včetně bloků. Posílá `POST` s tělem
   `{ "collection": "<kolekce>" }` na `{{$env.REVALIDATION_URL}}`, což je
-  `http://${PROJECT_SLUG}_frontend:3000/internal/revalidate` přes `proxy-net`, ne přes Caddy.
+  `http://${PROJECT_SLUG}_frontend:3000/internal/revalidate` přes síť projektu, ne přes Caddy.
   Adresa i secret jsou v prostředí (`FLOWS_ENV_ALLOW_LIST=REVALIDATION_SECRET,REVALIDATION_URL`),
   takže stav `cms/` je stejný pro všechny projekty ze šablony.
 - **`/internal/revalidate`** (`src/app/internal/revalidate/route.ts`) vyžaduje
@@ -435,8 +446,9 @@ Cookies a podobná úložiště, která nejsou nezbytná pro provoz, smí web po
   - Zdrojem pravdy je lokální Directus: změna v administraci, `make cms-pull`, commit. Na produkci
     se schéma v administraci nemění, protože další nasazení by změnu přepsalo.
   - Stav je zapečený v image Directusu, na server se `cms/` nekopíruje. CLI se přihlašuje statickým
-    tokenem `DIRECTUS_ADMIN_TOKEN` (Directus ho nastaví jako `ADMIN_TOKEN` při prvním startu), takže
-    změna hesla admina nasazení nerozbije.
+    tokenem `DIRECTUS_ADMIN_TOKEN` servisního uživatele „Nasazení“ (Directus ho nastaví jako
+    `ADMIN_TOKEN` prvnímu adminovi, `deploy-token.mjs` ho přesune), takže změna hesla ani
+    zablokování admina nasazení nerozbije.
 - **Média** ukládá Directus lokálně (`STORAGE_LOCATIONS=local`) do volume `${PROJECT_SLUG}_uploads`.
   Není to bind mount, protože nasazení přes `rsync --delete` by ho ohrozilo. R2 slouží jen jako
   off-site záloha, ne jako živé zrcadlo ani CDN. Kdyby bylo CDN potřeba, zapne se proxy Cloudflare
@@ -487,13 +499,15 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
 - **`deploy.yml`** (push do `main` nebo ruční spuštění, `concurrency: deploy-production`):
   1. `tests` → `build` → `deploy`. Testy i build běží nad stejným commitem, který se nasadí (i při
      rollbacku).
-  2. SCP `docker-compose.yml`, `docker-compose.prod.yml`, `deploy/` a `postgres/` do
-     `/home/deployer/<slug>_release`, pak `rsync --delete` do `/home/deployer/<slug>`. Na serveru
+  2. SCP `docker-compose.yml`, `docker-compose.prod.yml`, `deploy/`, `postgres/` a `release-secrets/`
+     do `/home/deployer/<slug>_release`, pak `rsync --delete` do `/home/deployer/<slug>`. Na serveru
      není git checkout.
-  3. Zápis `.env` ze secretu `PRODUCTION_ENV` s doplněnými `IMAGE_REGISTRY=ghcr.io/<owner>`
-     a `IMAGE_TAG=sha-<commit>`. `PROJECT_SLUG` v secretu se musí shodovat s proměnnou repozitáře.
-     `docker login ghcr.io` přes `GITHUB_TOKEN` do vlastního `DOCKER_CONFIG` běhu, aby si souběžná
-     nasazení různých projektů nepřepisovala přihlášení.
+  3. `.env` ze secretu `PRODUCTION_ENV` s doplněnými `IMAGE_REGISTRY=ghcr.io/<owner>`
+     a `IMAGE_TAG=sha-<commit>` a token GHCR jdou na server jako soubory (`release-secrets/`, práva
+     600), ne v textu skriptu – ten je na serveru během nasazení vidět v seznamu procesů. Po
+     použití se smažou. `PROJECT_SLUG` v secretu se musí shodovat s proměnnou repozitáře.
+     `docker login ghcr.io` do vlastního `DOCKER_CONFIG` běhu, aby si souběžná nasazení různých
+     projektů nepřepisovala přihlášení.
   4. `flock /tmp/forpsi-deploy.lock sh deploy/deploy.sh`, zámek je sdílený se všemi projekty
      na serveru:
 
@@ -594,9 +608,11 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
      vyjednávají klíč ECDSA, otisk ED25519 by neprošel),
    - proměnná repozitáře `PROJECT_SLUG`; teprve ta zapne build, nasazení a kontroly záloh.
 6. První nasazení: push do `main`.
-7. `make caddy-snippet` → PR do `forpsi-proxy` (`Caddyfile`, `Caddyfile.local`, tabulka projektů
-   v README). Až po DNS, protože Caddy vystaví certifikát jen pro doménu, která už míří na server.
-8. Změň heslo admina Directusu, ověř `docker stats` a první noční zálohu (`backup-check.yml`).
+7. Po prvním nasazení: `make caddy-snippet` → PR do `forpsi-proxy` (`Caddyfile`, `Caddyfile.local`,
+   síť `<slug>_edge` v jejím `docker-compose.yml`, tabulka projektů v README). Až po DNS, protože
+   Caddy vystaví certifikát jen pro doménu, která už míří na server.
+8. Přihlas se do Directusu jako admin a nastav si 2FA, změň heslo. Klientům zakládej uživatele
+   s rolí **Editor**, ne Administrator. Ověř `docker stats` a první noční zálohu (`backup-check.yml`).
 
 ---
 
@@ -613,7 +629,7 @@ launchpad-web-template/
 ├── deploy/                      # deploy.sh, backup-restore-check.sh, Caddy snippety a jejich render
 ├── scripts/                     # e2e.sh, check-types.sh, github-settings.sh, init-project.sh (jen šablona)
 ├── Makefile                     # make help
-├── docker-compose.yml           # Základ: služby, sítě proxy-net / data / default, pojmenované volumes
+├── docker-compose.yml           # Základ: služby, sítě edge / data / default, pojmenované volumes
 ├── docker-compose.override.yml  # Lokál: build ze zdrojáků, hot reload, Mailpit
 ├── docker-compose.prod.yml      # Produkce: restart, mem_limit, JSON logy Directusu
 ├── docker-compose.e2e.yml       # E2E: produkční image, Mailpit, vlastní Caddy

@@ -4,7 +4,7 @@
     "admin_access": true,
     "app_access": true,
     "description": "$t:admin_description",
-    "enforce_tfa": false,
+    "enforce_tfa": true,
     "icon": "verified",
     "ip_access": null,
     "name": "Administrator",
@@ -49,6 +49,23 @@
     "roles": [
       {
         "role": "_sync_web_reader_role",
+        "sort": null,
+        "user": null
+      }
+    ]
+  },
+  {
+    "_syncId": "_sync_editor_policy",
+    "admin_access": false,
+    "app_access": true,
+    "description": "Obsah webu, soubory a vlastní profil. Dvoufázové ověření povinné.",
+    "enforce_tfa": true,
+    "icon": "edit_note",
+    "ip_access": null,
+    "name": "Editor – obsah webu",
+    "roles": [
+      {
+        "role": "_sync_editor_role",
         "sort": null,
         "user": null
       }

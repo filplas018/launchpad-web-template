@@ -42,14 +42,15 @@ mv backend/openapi.json.tmp backend/openapi.json
 # <<< backend
 
 echo "==> CMS: dočasný Directus se stavem z cms/"
-docker network inspect proxy-net > /dev/null 2>&1 || docker network create proxy-net > /dev/null
+EDGE="$(env_value PROJECT_SLUG)_edge"
+docker network inspect "$EDGE" > /dev/null 2>&1 || docker network create "$EDGE" > /dev/null
 $COMPOSE down --volumes --remove-orphans > /dev/null 2>&1 || true
 $COMPOSE build directus
 $COMPOSE up -d --wait --wait-timeout 300 directus
 $COMPOSE exec -T directus directus-sync push
 
-# Generátor běží v kontejneru v síti proxy-net (Directus není publikovaný na hostitele)
-docker run --rm --network proxy-net --user "$(id -u):$(id -g)" \
+# Generátor běží v kontejneru v síti projektu (Directus není publikovaný na hostitele)
+docker run --rm --network "$EDGE" --user "$(id -u):$(id -g)" \
   -v "$PWD/frontend:/app" -w /app -e HOME=/tmp \
   -e DIRECTUS_URL="http://$(env_value PROJECT_SLUG)_directus:8055" \
   -e DIRECTUS_TOKEN="$(env_value DIRECTUS_ADMIN_TOKEN)" \

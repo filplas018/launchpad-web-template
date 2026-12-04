@@ -39,7 +39,7 @@ type ContactForm = z.output<typeof contactRequestSchema>;
 export type ContactDeps = {
   config: FormsConfig;
   rateLimiter: RateLimiter;
-  /** Directus uvnitř proxy-net a jeho token jen pro čtení – odtud se čte e-mail provozovny. */
+  /** Directus v síti projektu a jeho token jen pro čtení – odtud se čte e-mail provozovny. */
   directus: DirectusAccess;
   sendEmail: EmailSender;
   /** Sentry – výpadek Turnstile nebo e-mailu. */

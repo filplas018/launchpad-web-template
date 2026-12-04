@@ -1,10 +1,11 @@
 # Základ kompozice – lokálně se k němu automaticky přidá docker-compose.override.yml (build ze
 # zdrojáků, hot reload, Mailpit), na produkci docker-compose.prod.yml (image z GHCR, restart, mem_limit).
 #
-# Síť proxy-net sdílí všechny projekty na serveru (vytváří ji forpsi-proxy). Compose v každé síti
-# registruje název služby jako DNS alias – dva weby ze šablony by v proxy-net měly stejné aliasy
-# (backend, frontend, directus) a Docker DNS by mezi nimi střídal. Adresy mezi kontejnery proto
-# VŽDY používají container_name (${PROJECT_SLUG}_<služba>), nikdy název služby.
+# Síť ${PROJECT_SLUG}_edge patří jen tomuto projektu: připojí se do ní Caddy z forpsi-proxy a služby,
+# na které směruje. Jiné projekty na serveru se na frontend, backend ani Directus mimo Caddy nedostanou
+# (ani s podvrženou hlavičkou X-Forwarded-For). Adresy mezi kontejnery používají container_name
+# (${PROJECT_SLUG}_<služba>) – Caddy vidí sítě všech projektů a názvy služeb (frontend, backend …)
+# by se v nich opakovaly.
 #
 # Služby dostávají jen proměnné, které potřebují (žádný společný env_file) – frontend nezná hesla
 # k databázi, backend klíče k R2.
@@ -53,10 +54,10 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
-    # Caddy (FE), SSR volá Directus přes proxy-net, tudy i odchozí spojení (Brevo, Sentry).
+    # Caddy (FE), SSR volá Directus přes síť projektu, tudy i odchozí spojení (Brevo, Sentry).
     # Do sítě data nepatří – Next.js nepřistupuje k databázi ani Redisu.
     networks:
-      - proxy-net
+      - edge
   # >>> backend
 
   backend:
@@ -92,9 +93,9 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    # Caddy (/api), Directus a odchozí spojení (Brevo, Sentry) přes proxy-net; most k DB a Redisu přes data
+    # Caddy (/api), Directus a odchozí spojení (Brevo, Sentry) přes edge; most k DB a Redisu přes data
     networks:
-      - proxy-net
+      - edge
       - data
   # <<< backend
 
@@ -146,9 +147,9 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    # Caddy (cms.) a odchozí webhook na frontend přes proxy-net; DB přes data
+    # Caddy (cms.) a odchozí webhook na frontend přes edge; DB přes data
     networks:
-      - proxy-net
+      - edge
       - data
 
   postgres:
@@ -223,7 +224,10 @@ services:
       - default
 
 networks:
-  proxy-net:
+  # Síť projektu pro Caddy a odchozí spojení. Zakládá ji make / deploy.sh / scripts/*.sh a připojuje
+  # se k ní Caddy z forpsi-proxy (jiný compose projekt) – proto external.
+  edge:
+    name: ${PROJECT_SLUG}_edge
     external: true
   # Bez přístupu ven – databáze a cache
   data:
