@@ -10,25 +10,31 @@ name: Automatický merge Dependabotu
 # - Settings → General → Pull Requests → „Allow auto-merge“,
 # - ruleset pro větev main s povinnými kontrolami (Require status checks to pass) – joby z tests.yml.
 #
-# Merge přes GITHUB_TOKEN nespustí další workflow, takže se po něm nenasazuje – aktualizace
-# se nasadí s nejbližším ručním merge do main (nebo ručním spuštěním nasazení v Actions).
+# Merge přes GITHUB_TOKEN nespustí push workflow (nasazení deploy.yml by se nespustilo). Job proto
+# počká, až GitHub PR zmerguje, a nasazení spustí přes workflow_dispatch – ten GITHUB_TOKEN spustit
+# smí. Když povinné kontroly selžou nebo se PR do 40 minut nezmerguje, skončí s varováním a nic
+# nenasadí (PR zůstane otevřený k review). V repu šablony (bez PROJECT_SLUG) se nenasazuje.
 on: pull_request
 
 permissions:
   contents: write
   pull-requests: write
+  # gh workflow run deploy.yml
+  actions: write
 
 jobs:
   auto-merge:
     name: Automatický merge menších aktualizací
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Údaje o aktualizaci
         id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
       - name: Zapnout automatický merge
+        id: auto-merge
         if: >-
           (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
            steps.metadata.outputs.update-type == 'version-update:semver-minor') &&
@@ -36,4 +42,34 @@ jobs:
         run: gh pr merge --auto --merge "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Po merge nasadit
+        if: steps.auto-merge.outcome == 'success' && vars.PROJECT_SLUG != ''
+        run: |
+          deadline=$(( $(date +%s) + 40 * 60 ))
+          while :; do
+            state="$(gh pr view "$PR_URL" --json state -q .state)"
+            case "$state" in
+              MERGED) break ;;
+              CLOSED) echo "PR byl zavřen bez merge – nenasazuji."; exit 0 ;;
+            esac
+            # gh pr checks končí nenulově i při běžících kontrolách (8) – rozhoduje jen výstup
+            failed="$(gh pr checks "$PR_URL" --required --json bucket \
+              -q '[.[] | select(.bucket == "fail" or .bucket == "cancel")] | length' 2>/dev/null)" || true
+            if [ "${failed:-0}" -gt 0 ]; then
+              echo "::warning::Povinné kontroly selhaly – PR čeká na ruční review, nasazení se nespustí."
+              exit 0
+            fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::warning::PR se do 40 minut nezmergoval – nasazení se nespustí."
+              exit 0
+            fi
+            sleep 20
+          done
+          gh workflow run deploy.yml --repo "$REPO" --ref main
+          echo "PR zmergován, nasazení main spuštěno (Actions → Deploy)."
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

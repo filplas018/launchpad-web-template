@@ -546,8 +546,9 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
   Dependabot alerts a security updates (ze šablony se nepřenáší). Minor a patch aktualizace
   zmerguje `dependabot-auto-merge.yml` po zeleném CI; major verze a všechny akce GitHub Actions
   čekají na ruční review. Akce jsou připnuté na commit (SHA), Dependabot je posouvá i s komentářem
-  verze. Merge přes `GITHUB_TOKEN` nespustí nasazení, aktualizace se nasadí s dalším merge do
-  `main`. Aby auto-merge počkal na testy, potřebuje repozitář ruleset s povinnými kontrolami:
+  verze. Merge přes `GITHUB_TOKEN` push workflow nespustí, takže job po merge spustí nasazení přes
+  `workflow_dispatch` (jen s `PROJECT_SLUG`). Aby auto-merge počkal na testy, potřebuje repozitář
+  ruleset s povinnými kontrolami:
   `make github-settings`.
 
 ---
