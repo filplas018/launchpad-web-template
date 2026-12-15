@@ -458,10 +458,15 @@ Cookies a podobná úložiště, která nejsou nezbytná pro provoz, smí web po
   3:00, coufal 2:00); nový web zvolí volnou hodinu v `backup/crontab` a podle ní posune
   `backup-check.yml`:
   1. `pg_dump --format=custom` celé databáze, ověření `pg_restore --list`, nahrání do
-     `r2:<bucket>/db/<razítko>.dump`,
-  2. `rclone sync` médií do `media/current/`, změněné a smazané soubory do `media/archive/<razítko>/`,
+     `enc:db/<razítko>.dump`,
+  2. `rclone sync` médií do `enc:media/current/`, změněné a smazané soubory do
+     `enc:media/archive/<razítko>/`,
   3. smazání dumpů a archivů starších než `BACKUP_RETENTION_DAYS` (výchozí 30).
 
+  `enc:` je šifrovaný remote (rclone crypt) nad `r2:<bucket>/enc/` – obsah i názvy souborů jsou
+  v R2 zašifrované klíči `BACKUP_CRYPT_PASSWORD` a `BACKUP_CRYPT_SALT`. Dump obsahuje osobní údaje
+  a statické tokeny Directusu, takže samotný token k bucketu nebo účet Cloudflare k jejich přečtení
+  nestačí. Klíče musí být i ve správci hesel, bez nich zálohy nejdou obnovit (`backup/README.md`).
   Každý projekt má vlastní bucket a API token jen k němu (Object Read & Write). Před každým nasazením
   proběhne záloha navíc (kap. 6).
 - **Hlídání záloh v GitHub Actions** (selhání = červený běh = e-mail od GitHubu, ne přes Brevo):
@@ -515,7 +520,7 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
      # COMPOSE="docker compose -f docker-compose.yml -f docker-compose.prod.yml"
      # kontrola povinných proměnných a Turnstile klíčů v .env – chyba = nic se nenasadí
      $COMPOSE pull
-     $COMPOSE run --rm --no-deps -T --entrypoint backup-all.sh backup  # běží-li postgres a je-li R2
+     $COMPOSE run --rm --no-deps -T --entrypoint backup-all.sh backup  # běží-li postgres a je-li R2 (s R2 povinné BACKUP_CRYPT_*)
      $COMPOSE up -d --wait postgres redis                  # bez backendu jen postgres
      $COMPOSE run --rm --no-deps -T backend alembic upgrade head   # migrace před startem nového backendu
      $COMPOSE up -d --wait directus                        # Directus migruje své systémové tabulky
@@ -590,7 +595,9 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
    - `BUSINESS_TYPE` ve `frontend/src/lib/structured-data.ts` podle oboru (typy schema.org, např.
      `Electrician`, `HomeAndConstructionBusiness`, `Store`) a odpovídající hodnota v testu a E2E.
 3. DNS: `A`/`AAAA` pro `example.cz`, `www.example.cz` a `cms.example.cz` → IP serveru.
-4. Externí služby: R2 bucket a token jen pro něj, Brevo (ověření domény SPF/DKIM/DMARC), projekty
+4. Externí služby: R2 bucket a token jen pro něj a klíče šifrování záloh `BACKUP_CRYPT_PASSWORD`
+   a `BACKUP_CRYPT_SALT` (`openssl rand -base64 32`, každý zvlášť) – **hned je ulož do správce
+   hesel**, bez nich zálohy nikdo neobnoví. Dále Brevo (ověření domény SPF/DKIM/DMARC), projekty
    Sentry (FE, BE), widget Cloudflare Turnstile (hostname = doména webu, režim Managed) →
    `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
 5. GitHub:

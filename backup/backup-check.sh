@@ -10,11 +10,11 @@ set -eu
 LOG_NAME=backup-check
 . /usr/local/bin/backup-lib.sh
 
-DB_TARGET="${DB_BACKUP_TARGET:-r2:${R2_BUCKET:-}/db}"
-MEDIA_TARGET="${MEDIA_BACKUP_TARGET:-r2:${R2_BUCKET:-}/media}"
+DB_TARGET="${DB_BACKUP_TARGET:-enc:db}"
+MEDIA_TARGET="${MEDIA_BACKUP_TARGET:-enc:media}"
 
-setup_r2 "$DB_TARGET"
-setup_r2 "$MEDIA_TARGET"
+setup_target "$DB_TARGET"
+setup_target "$MEDIA_TARGET"
 
 # Zkušební zápis a smazání – stejná oprávnění, jaká potřebuje záloha a úklid starých záloh
 TEST_FILE="$DB_TARGET/.backup-check"

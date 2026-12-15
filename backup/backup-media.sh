@@ -14,10 +14,10 @@ LOG_NAME=backup-media
 . /usr/local/bin/backup-lib.sh
 
 SOURCE=/backup/media
-# Cíl lze přepsat (např. lokální cestou pro test); výchozí je bucket v R2
-TARGET="${MEDIA_BACKUP_TARGET:-r2:${R2_BUCKET:-}/media}"
+# Cíl lze přepsat (např. lokální cestou pro test); výchozí je šifrovaný remote nad bucketem v R2
+TARGET="${MEDIA_BACKUP_TARGET:-enc:media}"
 
-setup_r2 "$TARGET"
+setup_target "$TARGET"
 
 if [ ! -d "$SOURCE" ]; then
   fail "zdrojová složka $SOURCE neexistuje"

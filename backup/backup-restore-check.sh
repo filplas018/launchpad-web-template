@@ -33,8 +33,8 @@ fail() {
 }
 
 # Cíle lze přepsat (např. lokální cestou pro test) stejně jako v backup-db.sh a backup-media.sh
-DB_TARGET="${DB_BACKUP_TARGET:-r2:${R2_BUCKET:-}/db}"
-MEDIA_TARGET="${MEDIA_BACKUP_TARGET:-r2:${R2_BUCKET:-}/media}"
+DB_TARGET="${DB_BACKUP_TARGET:-enc:db}"
+MEDIA_TARGET="${MEDIA_BACKUP_TARGET:-enc:media}"
 RESTORE_DB="${RESTORE_CHECK_DB:-}"
 ALEMBIC_HEAD="${RESTORE_CHECK_ALEMBIC_HEAD:-}"
 # Kolik chybějících souborů vypsat (celkový počet se vypíše vždy)
@@ -48,8 +48,8 @@ problem() {
   problems=$((problems + 1))
 }
 
-setup_r2 "$DB_TARGET"
-setup_r2 "$MEDIA_TARGET"
+setup_target "$DB_TARGET"
+setup_target "$MEDIA_TARGET"
 
 for var in PGHOST PGUSER PGPASSWORD PGDATABASE; do
   eval "value=\${$var:-}"

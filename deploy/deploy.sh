@@ -87,6 +87,17 @@ missing_r2=""
 for key in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET; do
   [ -n "$(env_value "$key")" ] || missing_r2="$missing_r2 $key"
 done
+# Zálohy v R2 jen šifrované: s R2 jsou klíče povinné (bez nich by záloha před nasazením selhala)
+if [ -z "$missing_r2" ]; then
+  missing_crypt=""
+  for key in BACKUP_CRYPT_PASSWORD BACKUP_CRYPT_SALT; do
+    [ -n "$(env_value "$key")" ] || missing_crypt="$missing_crypt $key"
+  done
+  if [ -n "$missing_crypt" ]; then
+    error "V secretu PRODUCTION_ENV chybí klíče šifrování záloh:$missing_crypt (backup/README.md). Nasazení přerušeno, běžící aplikace zůstává beze změny."
+    exit 1
+  fi
+fi
 # Cloudflare Turnstile: jen jeden z klíčů = každé odeslání formuláře skončí chybou ověření
 # (secret bez widgetu), nebo widget bez kontroly na serveru
 turnstile_site_key="$(env_value TURNSTILE_SITE_KEY)"
