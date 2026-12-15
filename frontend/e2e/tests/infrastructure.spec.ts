@@ -25,6 +25,12 @@ test.describe("směrování a indexace (mimo produkci)", () => {
     expect(response.status()).toBe(404);
   });
 
+  test("health Directusu (ověřuje i SMTP) je přes Caddy nedostupný (404)", async ({ request }) => {
+    const response = await request.get(`${CMS_URL}/server/health`, { ignoreHTTPSErrors: true });
+
+    expect(response.status()).toBe(404);
+  });
+
   test("Caddy posílá bezpečnostní hlavičky", async ({ request }) => {
     const headers = (await request.get("/")).headers();
 

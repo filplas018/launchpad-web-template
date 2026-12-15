@@ -76,6 +76,8 @@ SITE_DOMAIN="$(env_value SITE_DOMAIN)"
 export E2E_BASE_URL="https://$SITE_DOMAIN"
 export E2E_CMS_URL="https://cms.$SITE_DOMAIN"
 export E2E_ADMIN_TOKEN="$(env_value DIRECTUS_ADMIN_TOKEN)"
+export E2E_ADMIN_EMAIL="$(env_value ADMIN_EMAIL)"
+export E2E_MAILPIT_URL="http://127.0.0.1:8025"
 
 echo "==> Playwright proti $E2E_BASE_URL"
 # V subshellu – úklid (trap) pracuje s cestami relativně ke kořeni repozitáře

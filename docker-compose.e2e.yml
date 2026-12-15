@@ -31,6 +31,12 @@ services:
   directus:
     build:
       context: ./cms
+    # E-maily Directusu do Mailpitu – test ověří e-mail pro obnovu hesla (cms-email.spec.ts)
+    environment:
+      EMAIL_SMTP_HOST: ${PROJECT_SLUG}_mailpit
+      EMAIL_SMTP_PORT: "1025"
+      EMAIL_SMTP_USER: ""
+      EMAIL_SMTP_PASSWORD: ""
 
   # Zálohy E2E netestuje (bez R2)
   backup:
@@ -43,6 +49,9 @@ services:
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: "true"
       MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    # API Mailpitu pro Playwright na hostiteli (E2E_MAILPIT_URL v scripts/e2e.sh)
+    ports:
+      - "127.0.0.1:8025:8025"
     networks:
       - edge
       - data
