@@ -128,6 +128,14 @@ services:
       REVALIDATION_URL: http://${PROJECT_SLUG}_frontend:3000/internal/revalidate
       TELEMETRY: "false"
       WEBSOCKETS_ENABLED: "false"
+      # E-maily Directusu (obnova hesla, pozvánky) přes SMTP relay Brevo – Directus neumí Brevo API.
+      # Lokálně a v E2E Mailpit (override/e2e). Odesílatel jako u formulářů, jméno = název projektu.
+      EMAIL_TRANSPORT: smtp
+      EMAIL_FROM: ${MAIL_FROM}
+      EMAIL_SMTP_HOST: smtp-relay.brevo.com
+      EMAIL_SMTP_PORT: "587"
+      EMAIL_SMTP_USER: ${BREVO_SMTP_LOGIN:-}
+      EMAIL_SMTP_PASSWORD: ${BREVO_SMTP_KEY:-}
       # Admin a přihlášení jdou přes Caddy (X-Forwarded-For) – Directus vidí IP klienta
       IP_TRUST_PROXY: "true"
       # IP rate limiter Directusu (RATE_LIMITER_*) záměrně vypnutý: directus-sync push a seed běží
@@ -138,8 +146,10 @@ services:
       ASSETS_TRANSFORM_MAX_CONCURRENT: "4"
     volumes:
       - uploads:/directus/uploads
+    # /server/ping, ne /server/health: health při každém volání ověřuje i SMTP (přihlášení do Brevo),
+    # healthcheck po 10 s by Brevo zahltil. Celý /server/health (DB, úložiště, SMTP) volá deploy.sh.
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8055/server/health || exit 1"]
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8055/server/ping || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 15

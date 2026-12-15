@@ -25,7 +25,7 @@ Ukázkový obsah patří vymyšlené firmě Launchpad (úvod, služby, kontakt, 
 | CMS | Directus 11, vlastní image s `directus-sync` (Directus 12 až s jeho podporou v `directus-sync`) |
 | Databáze | PostgreSQL 18, jedna databáze s oddělenými schématy a rolemi |
 | Cache | Redis 8, jen rate limit a jen s backendem |
-| E-maily | Mailpit lokálně a v E2E, Brevo API v produkci |
+| E-maily | Mailpit lokálně a v E2E; v produkci Brevo API (formuláře) a SMTP relay Brevo (Directus: obnova hesla, pozvánky) |
 | Zálohy | kontejner s crondem, `pg_dump` + `rclone` do Cloudflare R2 |
 | Proxy | Caddy z `forpsi-proxy` (vlastní Caddy má jen E2E) |
 | CI/CD | GitHub Actions, image v GHCR, Dependabot |
@@ -270,11 +270,11 @@ Caddy z `forpsi-proxy` směruje provoz na kontejnery podle jejich **DNS jména v
   |---|---|---|---|---|
   | `frontend` | ✔ | – | – | Caddy; SSR volá Directus (a backend), odchozí Brevo a Sentry |
   | `backend` (B) | ✔ | ✔ | – | Caddy (`/api`), Directus, Brevo, Sentry; most k DB a Redisu |
-  | `directus` | ✔ | ✔ | – | Caddy (`cms.`), webhook na frontend; most k DB |
+  | `directus` | ✔ | ✔ | – | Caddy (`cms.`), webhook na frontend, SMTP Brevo; most k DB |
   | `postgres` | – | ✔ | ✔ | `127.0.0.1:${DB_HOST_PORT}` pro SSH tunel |
   | `redis` (B) | – | ✔ | – | jen rate limit, bez portů |
   | `backup` | – | ✔ | ✔ | DB a odchozí spojení do R2 |
-  | `mailpit` (lokál, E2E) | ✔ | ✔ | – | UI přes Caddy, e-maily z backendu (SMTP) nebo frontendu (HTTP API) |
+  | `mailpit` (lokál, E2E) | ✔ | ✔ | – | UI přes Caddy, e-maily z backendu a Directusu (SMTP) nebo frontendu (HTTP API) |
   | `caddy` (jen E2E) | ✔ | – | – | stejné směrování jako produkce |
 
 - **Postgres** publikuje port jen na loopback serveru (`127.0.0.1:${DB_HOST_PORT}:5432`). Z internetu
@@ -576,7 +576,9 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
 - **Sentry:** frontend (`SENTRY_DSN_FRONTEND`) a backend (`SENTRY_DSN_BACKEND`) posílají
   nezachycené výjimky. Prázdný DSN Sentry vypne.
 - **Health endpointy:** frontend `/healthz`, backend `/api/health` (DB a Redis), Directus
-  `/server/health`. Používají je healthchecky kontejnerů a `deploy.sh`.
+  `/server/ping` (healthcheck kontejneru) a `/server/health` (DB, úložiště i přihlášení do SMTP
+  Brevo – volá ho jen `deploy.sh` uvnitř kontejneru; zvenku na něj Caddy vrací 404, aby přes něj
+  nešlo zahltit Brevo).
 
 ---
 
@@ -597,7 +599,8 @@ proměnnou repozitáře `PROJECT_SLUG`. V repozitáři šablony tedy běží jen
 3. DNS: `A`/`AAAA` pro `example.cz`, `www.example.cz` a `cms.example.cz` → IP serveru.
 4. Externí služby: R2 bucket a token jen pro něj a klíče šifrování záloh `BACKUP_CRYPT_PASSWORD`
    a `BACKUP_CRYPT_SALT` (`openssl rand -base64 32`, každý zvlášť) – **hned je ulož do správce
-   hesel**, bez nich zálohy nikdo neobnoví. Dále Brevo (ověření domény SPF/DKIM/DMARC), projekty
+   hesel**, bez nich zálohy nikdo neobnoví. Dále Brevo (ověření domény SPF/DKIM/DMARC; API klíč
+   pro formuláře a SMTP login a klíč pro e-maily Directusu → `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`), projekty
    Sentry (FE, BE), widget Cloudflare Turnstile (hostname = doména webu, režim Managed) →
    `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
 5. GitHub:

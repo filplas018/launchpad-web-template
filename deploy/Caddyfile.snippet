@@ -40,6 +40,11 @@ www.${SITE_DOMAIN} {
 
 cms.${SITE_DOMAIN} {
 	encode zstd gzip
+	# /server/health ověřuje i přihlášení do SMTP – zvenku by šlo Brevo zahltit (deploy.sh ho volá
+	# uvnitř kontejneru)
+	handle /server/health {
+		respond 404
+	}
 	# CSP a ochranu proti rámům nastavuje Directus sám (administrace se vkládá do vlastních rámů)
 	header {
 		X-Robots-Tag "noindex, nofollow"

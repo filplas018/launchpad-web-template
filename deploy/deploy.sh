@@ -68,7 +68,7 @@ missing=""
 required="PROJECT_SLUG SITE_DOMAIN SITE_ENV DB_HOST_PORT IMAGE_REGISTRY IMAGE_TAG
   POSTGRES_USER POSTGRES_PASSWORD DIRECTUS_DB_PASSWORD
   DIRECTUS_SECRET ADMIN_EMAIL ADMIN_PASSWORD DIRECTUS_ADMIN_TOKEN DIRECTUS_READ_TOKEN REVALIDATION_SECRET
-  CONTACT_EMAIL_TO MAIL_FROM MAIL_FROM_NAME BREVO_API_KEY"
+  CONTACT_EMAIL_TO MAIL_FROM MAIL_FROM_NAME BREVO_API_KEY BREVO_SMTP_LOGIN BREVO_SMTP_KEY"
 # >>> backend
 required="$required APP_DB_PASSWORD RATE_LIMIT_SECRET"
 # <<< backend
@@ -212,10 +212,12 @@ else
   $COMPOSE logs --tail 80 frontend || true
   failed=1
 fi
+# Health ověří databázi, úložiště i přihlášení do SMTP (BREVO_SMTP_LOGIN/KEY)
 if $COMPOSE exec -T directus wget -qO /dev/null http://127.0.0.1:8055/server/health; then
   echo "Directus /server/health: OK"
 else
-  error "Directus neodpovídá na /server/health."
+  error "Directus /server/health hlásí chybu (databáze, úložiště nebo SMTP – log níže)."
+  $COMPOSE logs --tail 40 directus || true
   failed=1
 fi
 for service in $APP_SERVICES directus $DATA_SERVICES backup; do

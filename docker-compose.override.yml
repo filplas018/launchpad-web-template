@@ -38,6 +38,12 @@ services:
   directus:
     build:
       context: ./cms
+    # E-maily Directusu (obnova hesla) do Mailpitu
+    environment:
+      EMAIL_SMTP_HOST: ${PROJECT_SLUG}_mailpit
+      EMAIL_SMTP_PORT: "1025"
+      EMAIL_SMTP_USER: ""
+      EMAIL_SMTP_PASSWORD: ""
     volumes:
       # make cms-pull zapisuje stav Directusu přímo do repozitáře
       - ./cms/directus-config:/directus/sync/directus-config
