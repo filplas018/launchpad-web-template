@@ -14,11 +14,11 @@ set -eu
 LOG_NAME=backup-db
 . /usr/local/bin/backup-lib.sh
 
-# Cíl lze přepsat (např. lokální cestou pro test); výchozí je bucket v R2
-TARGET="${DB_BACKUP_TARGET:-r2:${R2_BUCKET:-}/db}"
+# Cíl lze přepsat (např. lokální cestou pro test); výchozí je šifrovaný remote nad bucketem v R2
+TARGET="${DB_BACKUP_TARGET:-enc:db}"
 FILE_NAME="$STAMP.dump"
 
-setup_r2 "$TARGET"
+setup_target "$TARGET"
 
 # Připojení k DB přes standardní proměnné libpq (nastavuje compose z POSTGRES_*)
 for var in PGHOST PGUSER PGPASSWORD PGDATABASE; do

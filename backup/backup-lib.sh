@@ -52,6 +52,36 @@ setup_r2() {
   esac
 }
 
+# Nastaví remote pro cíl zálohy. Cíl "enc:…" je šifrovaný remote (rclone crypt) nad
+# BACKUP_CRYPT_BASE, výchozí r2:<bucket>/enc – šifruje obsah i názvy souborů a složek.
+# Klíče BACKUP_CRYPT_PASSWORD a BACKUP_CRYPT_SALT; bez nich zálohy nejdou přečíst ani obnovit.
+# Rclone chce klíče „obscured“ – převádí se tady, v .env jsou v čitelné podobě.
+setup_target() {
+  case "$1" in
+    enc:*)
+      for var in BACKUP_CRYPT_PASSWORD BACKUP_CRYPT_SALT; do
+        eval "value=\${$var:-}"
+        if [ -z "$value" ]; then
+          fail "chybí proměnná $var (klíč šifrování záloh, doplňte ji do .env)"
+        fi
+      done
+      crypt_base="${BACKUP_CRYPT_BASE:-r2:${R2_BUCKET:-}/enc}"
+      setup_r2 "$crypt_base"
+      export RCLONE_CONFIG_ENC_TYPE=crypt
+      export RCLONE_CONFIG_ENC_REMOTE="$crypt_base"
+      # Klíč přes stdin, ne jako argument (ten je vidět v seznamu procesů)
+      RCLONE_CONFIG_ENC_PASSWORD="$(printf '%s' "$BACKUP_CRYPT_PASSWORD" | rclone obscure -)" \
+        || fail "nelze připravit klíč BACKUP_CRYPT_PASSWORD"
+      RCLONE_CONFIG_ENC_PASSWORD2="$(printf '%s' "$BACKUP_CRYPT_SALT" | rclone obscure -)" \
+        || fail "nelze připravit klíč BACKUP_CRYPT_SALT"
+      export RCLONE_CONFIG_ENC_PASSWORD RCLONE_CONFIG_ENC_PASSWORD2
+      ;;
+    *)
+      setup_r2 "$1"
+      ;;
+  esac
+}
+
 # Zabrání souběhu dvou stejných záloh (např. ruční spuštění během naplánované)
 acquire_lock() {
   exec 9>"/tmp/$1.lock"
