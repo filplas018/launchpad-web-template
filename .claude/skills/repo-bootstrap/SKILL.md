@@ -34,7 +34,7 @@ git status && git diff --stat  # skript smaže soubory druhé varianty a sám se
 `make github-settings` (gh přihlášené jako admin repa). „Use this template“ nastavení nepřenáší:
 
 - „Allow auto-merge“,
-- ruleset „Main rules“: povinné joby z `tests.yml`, zákaz smazání a force-push `main`, bypass pro admina,
+- ruleset „Main rules“: povinné joby z `tests.yml`, zákaz smazání a force-push `main`, bez výjimky pro admina,
 - environment `production` jen pro větev `main`,
 - Dependabot alerts a security updates.
 

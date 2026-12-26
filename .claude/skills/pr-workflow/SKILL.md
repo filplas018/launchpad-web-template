@@ -11,7 +11,7 @@ nenasadí).
 
 ## 1. Větev
 
-- Nikdy necommituj rovnou do `main`. Admin ruleset obchází, ale to je jen nouzová cesta (CI nemůže běžet).
+- Nikdy necommituj rovnou do `main`. Ruleset nemá výjimku ani pro admina: bez zelených povinných kontrol nejde zmergovat nic.
 - Název `<typ>/<krátký-popis-česky>`: `feat/…`, `fix/…`, `ci/…`, `docs/…`, `chore/…`
   (např. `feat/sifrovane-zalohy`, `fix/directus-email`, `ci/nasazeni-po-dependabotu`).
 - Před začátkem: `git switch main && git pull --ff-only && git switch -c <větev>`.
@@ -71,7 +71,7 @@ git fetch origin && git merge origin/main     # merge, ne rebase – větev už 
 
 - Metoda: **merge commit** (`Merge pull request #N from …`), ne squash ani rebase:
   `gh pr merge <N> --merge --delete-branch`.
-- Merguj jen se zelenými povinnými kontrolami. `--admin` jen když CI objektivně nemůže běžet, a řekni to.
+- Merguj jen se zelenými povinnými kontrolami. `--admin` nefunguje – ruleset nemá výjimky. Když CI objektivně nemůže běžet, rozhoduje uživatel: ruleset se vědomě dočasně vypne a hned zapne (komentář ve `scripts/github-settings.sh`). Sám ho nevypínej.
 - Po merge sleduj nasazení: `gh run list --branch main -L 3` a `gh run watch <id> --exit-status`.
   Deploy znovu pustí testy včetně E2E nad mergnutým commitem; červený deploy = produkce zůstala na
   předchozí verzi, oprav to dalším PR.

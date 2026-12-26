@@ -8,7 +8,9 @@
 # - „Allow auto-merge“ – dependabot-auto-merge.yml volá gh pr merge --auto,
 # - ruleset „Main rules“ pro výchozí větev: povinné joby z tests.yml, zákaz smazání a force-push.
 #   Bez povinných kontrol gh pr merge --auto zmerguje PR hned, ještě před doběhnutím testů.
-#   Admin repa ruleset obchází (přímý push do main, merge přes --admin, když CI nemůže běžet).
+#   Bez výjimek ani pro admina (bypass_actors prázdné): PR bez zelených kontrol – i s [skip ci], kdy
+#   kontroly vůbec nedorazí – zmergovat nejde. Když CI opravdu nemůže běžet (výpadek Actions, billing),
+#   je potřeba ruleset vědomě dočasně vypnout (Settings → Rules → Main rules → Disabled) a hned zapnout.
 # - environment „production“ pro secrets serveru, které smí použít jen větev main – workflow z jiné
 #   větve se k SSH klíči ani PRODUCTION_ENV nedostane. Secrets a otisk serveru se do něj zadávají ručně
 #   (README kap. 8).
@@ -35,7 +37,7 @@ ruleset=$(cat <<EOF
   "target": "branch",
   "enforcement": "active",
   "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
-  "bypass_actors": [ { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" } ],
+  "bypass_actors": [],
   "rules": [
     { "type": "deletion" },
     { "type": "non_fast_forward" },
