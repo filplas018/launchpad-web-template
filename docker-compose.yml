@@ -194,7 +194,7 @@ services:
   # >>> backend
 
   redis:
-    image: redis:8.12.0-alpine
+    image: redis:8.12.2-alpine
     container_name: ${PROJECT_SLUG}_redis
     # Jen rate limiting (klíče s TTL 60 s) – bez persistence, paměť napevno
     command: ["redis-server", "--maxmemory", "32mb", "--maxmemory-policy", "volatile-ttl", "--save", "", "--appendonly", "no"]
